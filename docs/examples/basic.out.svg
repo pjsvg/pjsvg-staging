@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:pjsvg="https://pjsvg.net/2021/pjsvg" width="400" height="300" viewBox="0 0 400 300">
+  <pjsvg:projection id="japan">
+    <pjsvg:proj4 proj="merc" lon_0="137" ellps="WGS84"/>
+    <pjsvg:scale x="0.0002" y="-0.0002"/>
+    <pjsvg:translate x="200" y="1000"/>
+  </pjsvg:projection>
+  <g pjsvg:projection="japan" fill="none" stroke="#1f6feb" stroke-width="2">
+    <path pjsvg:points="130,31 135,34 139.7,35.7 141,38 141.5,40.5" d="M 44.153,277.851 L 155.472,199.018 260.113,153.103 289.056,89.377 300.188,17.777"/>
+  </g>
+  <defs><circle id="pin" r="5" fill="#d1242f"/></defs>
+  <use href="#pin" pjsvg:projection="japan" pjsvg:position="139.7,35.7" x="260.113" y="153.103"/>
+</svg>

@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta name="robots" content="noindex">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>pjsvg — 経度・緯度で描く SVG</title>
+<link rel="stylesheet" href="../style.css">
+<link rel="alternate" hreflang="en" href="../index.html">
+</head>
+<body>
+<header class="site">
+<meta name="robots" content="noindex">
+<a class="brand" href="index.html">pjsvg</a>
+<nav>
+<a href="index.html" aria-current="page">ホーム</a>
+<a href="usage.html">使い方</a>
+<a href="reference.html">リファレンス</a>
+<a href="2021/pjsvg.html">名前空間</a>
+<a href="https://github.com/pjsvg/pjsvg">GitHub</a>
+<a class="lang" href="../index.html" hreflang="en" lang="en">English</a>
+</nav>
+</header>
+<main>
+<h1>pjsvg</h1>
+<p class="lead">SVG を経度と緯度で描けるようにします。pjsvg は、地図の投影、経路と点、GeoJSON のデータのための要素と属性を SVG に加えます。コマンド <code>pjsvgp</code> が <a href="https://proj.org/">PROJ</a> でそれらを投影し、ふつうの SVG を書き出します。</p>
+
+<figure>
+<img src="../examples/basic.out.svg" width="400" height="300" alt="九州から東北への線と、東京の赤い点。メルカトル図法で描いたもの">
+<figcaption><a href="usage.html#example-basic">最初の例</a>の出力。5 つの点を通る線と東京の点を度で書き、メルカトル図法で投影したもの。</figcaption>
+</figure>
+
+<h2 id="how">しくみ</h2>
+<p>pjsvg の名前空間を宣言した SVG のファイルに、座標を度で書きます。</p>
+<pre><code>&lt;svg xmlns="http://www.w3.org/2000/svg" xmlns:pjsvg="https://pjsvg.net/2021/pjsvg"&gt;
+  &lt;pjsvg:projection id="japan"&gt;
+    &lt;pjsvg:proj4 proj="merc" lon_0="137" ellps="WGS84"/&gt;
+    &lt;pjsvg:scale x="0.0002" y="-0.0002"/&gt;
+  &lt;/pjsvg:projection&gt;
+  &lt;path pjsvg:projection="japan" pjsvg:points="130,31 135,34 139.7,35.7"/&gt;
+&lt;/svg&gt;</code></pre>
+<p><code>pjsvgp</code> は、経路の <code>d</code> 属性（点では <code>x</code> と <code>y</code>）を計算し、文書を標準出力に書きます。ファイルのそのほかの部分は読んだとおりに残すので、出力もあなたの SVG のままです。出力を編集して、もう一度 <code>pjsvgp</code> にかけることもできます。</p>
+
+<ul class="cards">
+<li><strong>PROJ による投影</strong>PROJ が扱えるすべての投影と、続けて拡大・移動・回転。<a href="reference.html#projection">リファレンス</a></li>
+<li><strong>経路と点</strong>折れ線、なめらかなスプライン、長い線を投影に沿わせる適応的な分割。<a href="reference.html#points">リファレンス</a></li>
+<li><strong>GeoJSON</strong>GeoJSON を埋め込むか参照し、規則で選んだ CSS のクラスを付けて描く。<a href="reference.html#geodata">リファレンス</a></li>
+<li><strong>何度でも処理できる</strong>出力をもう一度処理すると、バイト単位で同じ結果になる。<a href="usage.html#reprocess">使い方</a></li>
+</ul>
+
+<h2 id="install">インストール</h2>
+<p>Linux（x86_64）で次を実行します。</p>
+<pre><code>curl -fsSL https://github.com/pjsvg/pjsvg/releases/latest/download/install.sh | bash</code></pre>
+<p>システムに入れるか、自分のユーザーだけに入れるかを尋ねます。詳しくは<a href="usage.html#install">使い方</a>を、配布ファイルとリリースノートは<a href="https://github.com/pjsvg/pjsvg/releases/latest">最新のリリース</a>をご覧ください。</p>
+
+<h2 id="next">次に読むもの</h2>
+<ul>
+<li><a href="usage.html">使い方</a>: インストール、コマンドライン、例。</li>
+<li><a href="reference.html">リファレンス</a>: pjsvg のすべての要素と属性。</li>
+<li><a href="2021/pjsvg.html">名前空間</a>: 名前空間の URI <code>https://pjsvg.net/2021/pjsvg</code>。</li>
+</ul>
+</main>
+<footer class="site">
+<p>pjsvg は <a href="https://github.com/pjsvg/pjsvg/blob/main/LICENSE">MIT ライセンス</a>のフリーソフトウェアです。ソースと配布: <a href="https://github.com/pjsvg/pjsvg">github.com/pjsvg/pjsvg</a>。</p>
+</footer>
+</body>
+</html>

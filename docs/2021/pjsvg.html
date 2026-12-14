@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta name="robots" content="noindex">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The pjsvg namespace — https://pjsvg.net/2021/pjsvg</title>
+<link rel="stylesheet" href="../style.css">
+<link rel="alternate" hreflang="ja" href="../ja/2021/pjsvg.html">
+</head>
+<body>
+<header class="site">
+<meta name="robots" content="noindex">
+<a class="brand" href="../index.html">pjsvg</a>
+<nav>
+<a href="../index.html">Home</a>
+<a href="../usage.html">Usage</a>
+<a href="../reference.html">Reference</a>
+<a href="pjsvg.html" aria-current="page">Namespace</a>
+<a href="https://github.com/pjsvg/pjsvg">GitHub</a>
+<a class="lang" href="../ja/2021/pjsvg.html" hreflang="ja" lang="ja">日本語</a>
+</nav>
+</header>
+<main>
+<h1>The pjsvg namespace</h1>
+<p class="lead"><code>https://pjsvg.net/2021/pjsvg</code></p>
+<p>This URI is the XML namespace of pjsvg's elements and attributes. Declare it on the root element of an SVG document, usually with the prefix <code>pjsvg</code>:</p>
+<pre><code>&lt;svg xmlns="http://www.w3.org/2000/svg" xmlns:pjsvg="https://pjsvg.net/2021/pjsvg"&gt;</code></pre>
+<p><code>pjsvgp</code> recognises the names by this URI, not by the prefix. The documents that use it are processed by <a href="../usage.html"><code>pjsvgp</code></a>, which replaces the geographic coordinates with projected SVG coordinates. The namespace is not a schema, and the URI is not fetched.</p>
+
+<h2 id="names">Names</h2>
+<table>
+<tr><th>Name</th><th>Kind</th><th>Where</th></tr>
+<tr><td><a href="../reference.html#projection"><code>projection</code></a></td><td>element</td><td>defines a projection</td></tr>
+<tr><td><a href="../reference.html#proj4"><code>proj4</code></a>, <a href="../reference.html#transform"><code>scale</code>, <code>translate</code>, <code>rotate</code></a></td><td>element</td><td>children of <code>projection</code></td></tr>
+<tr><td><a href="../reference.html#geodata"><code>geodata</code></a></td><td>element</td><td>defines GeoJSON data</td></tr>
+<tr><td><a href="../reference.html#match"><code>match</code></a></td><td>element</td><td>a rule inside a <code>g</code> with <code>pjsvg:geodata</code></td></tr>
+<tr><td><a href="../reference.html#projection-attr"><code>projection</code></a></td><td>attribute</td><td>SVG elements</td></tr>
+<tr><td><a href="../reference.html#position"><code>position</code></a></td><td>attribute</td><td>SVG elements</td></tr>
+<tr><td><a href="../reference.html#points"><code>points</code></a>, <a href="../reference.html#interpolate"><code>interpolate</code></a>, <a href="../reference.html#eps"><code>eps</code></a></td><td>attribute</td><td><code>path</code> (<code>interpolate</code> and <code>eps</code> also on a <code>g</code> with <code>pjsvg:geodata</code>)</td></tr>
+<tr><td><a href="../reference.html#precision"><code>precision</code></a></td><td>attribute</td><td>the root element</td></tr>
+<tr><td><a href="../reference.html#geodata-attr"><code>geodata</code></a></td><td>attribute</td><td><code>g</code></td></tr>
+<tr><td><a href="../reference.html#generated"><code>generated</code></a></td><td>attribute</td><td>written by <code>pjsvgp</code> on generated elements</td></tr>
+</table>
+<p>The children of <code>projection</code> and their attributes (<code>x</code>, <code>y</code>, <code>th</code>, and the PROJ parameters of <code>proj4</code>) are recognised by their local names. The attributes of <code>geodata</code> (<code>id</code>, <code>src</code>) and <code>match</code> have no namespace.</p>
+
+<h2 id="legacy">The earlier URI</h2>
+<p>Documents written for the original pjsvg use the namespace <code>http://www.weather-server.com/2021/pjsvg</code>. It means exactly the same as <code>https://pjsvg.net/2021/pjsvg</code> and remains valid without a warning; new documents should use the new URI.</p>
+<ul>
+<li>Both URIs may be used in one document. Projections and data are shared between them.</li>
+<li>The declarations are written to the output as they are; <code>pjsvgp</code> does not rewrite one URI to the other.</li>
+<li>An element may not have the same attribute in both namespaces (for example <code>a:position</code> and <code>b:position</code> with different URIs). This is an error: <code>Duplicate pjsvg attribute: 'position'</code>, status 1.</li>
+</ul>
+</main>
+<footer class="site">
+<p>pjsvg is free software under the <a href="https://github.com/pjsvg/pjsvg/blob/main/LICENSE">MIT License</a>. Source and releases: <a href="https://github.com/pjsvg/pjsvg">github.com/pjsvg/pjsvg</a>.</p>
+</footer>
+</body>
+</html>

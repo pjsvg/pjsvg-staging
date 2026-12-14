@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta name="robots" content="noindex">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>使い方 — pjsvg</title>
+<link rel="stylesheet" href="../style.css">
+<link rel="alternate" hreflang="en" href="../usage.html">
+</head>
+<body>
+<header class="site">
+<meta name="robots" content="noindex">
+<a class="brand" href="index.html">pjsvg</a>
+<nav>
+<a href="index.html">ホーム</a>
+<a href="usage.html" aria-current="page">使い方</a>
+<a href="reference.html">リファレンス</a>
+<a href="2021/pjsvg.html">名前空間</a>
+<a href="https://github.com/pjsvg/pjsvg">GitHub</a>
+<a class="lang" href="../usage.html" hreflang="en" lang="en">English</a>
+</nav>
+</header>
+<main>
+<h1>使い方</h1>
+<ul class="toc">
+<li><a href="#install">インストール</a></li>
+<li><a href="#command">コマンドライン</a></li>
+<li><a href="#exit">終了コードとメッセージ</a></li>
+<li><a href="#example-basic">例: 線と点</a></li>
+<li><a href="#example-spline">例: なめらかな線</a></li>
+<li><a href="#example-geodata">例: GeoJSON のデータ</a></li>
+<li><a href="#reprocess">編集と再処理</a></li>
+</ul>
+
+<h2 id="install">インストール</h2>
+<pre><code>curl -fsSL https://github.com/pjsvg/pjsvg/releases/latest/download/install.sh | bash</code></pre>
+<p>最初に、どこに入れるかを尋ねます。</p>
+<table>
+<tr><th>選択</th><th>場所</th><th>条件</th></tr>
+<tr><td>システム</td><td><code>/usr/local/bin</code></td><td>RHEL 系 9・10、Debian 12・13、Ubuntu 24.04（x86_64）。libproj を OS のパッケージで入れます（<code>sudo</code> を使います）。</td></tr>
+<tr><td>ローカル</td><td><code>~/.local/bin</code></td><td>glibc 2.28 以上の Linux x86_64。PROJ を含むバイナリなので、パッケージも <code>sudo</code> も要りません。</td></tr>
+</table>
+<p>尋ねずに選ぶとき（端末が無い CI など）は、<code>--system</code> か <code>--local</code> を付けます。</p>
+<pre><code>curl -fsSL https://github.com/pjsvg/pjsvg/releases/latest/download/install.sh | bash -s -- --local</code></pre>
+<p>既定では最新の版を入れます。版を指定するときは、<code>bash</code> に環境変数 <code>PJSVG_VERSION</code>（例: <code>PJSVG_VERSION=0.2.0</code>）を渡します。すべてのオプションは <code>--help</code> で表示されます。配布ファイルは<a href="https://github.com/pjsvg/pjsvg/releases/latest">リリースのページ</a>にあります。tar.gz を展開して、<code>pjsvgp</code> を <code>PATH</code> の通ったディレクトリに置いてもかまいません（システム用のものは <code>libproj.so.25</code> が必要です）。</p>
+<p>更新するときは、同じコマンドをもう一度実行します。削除するときは、<code>pjsvgp</code> とライセンスのファイルを消します。</p>
+<pre><code>sudo rm /usr/local/bin/pjsvgp &amp;&amp; sudo rm -r /usr/local/share/doc/pjsvg   # システム
+rm ~/.local/bin/pjsvgp &amp;&amp; rm -r ~/.local/share/doc/pjsvg                 # ローカル</code></pre>
+
+<h2 id="command">コマンドライン</h2>
+<pre><code>pjsvgp [-d | --debug]... [--strip-geodata] [--geodata-dir DIR] &lt;pjsvg_file | -&gt;
+pjsvgp --version</code></pre>
+<p><code>pjsvgp</code> は 1 つのファイル（<code>-</code> なら標準入力）を読み、処理した文書を標準出力に書きます。出力を書くのは、文書全体の処理に成功したときだけです。失敗したときは、標準出力は空になります。</p>
+<table>
+<tr><th>オプション</th><th>意味</th></tr>
+<tr><td><code>-d</code>、<code>--debug</code></td><td>何も表示せずに失敗する場合（下記）に、理由を表示します。重ねる（<code>-dd</code>、<code>-ddd</code>）と詳しくなります。</td></tr>
+<tr><td><code>--strip-geodata</code></td><td>出力から GeoJSON のデータと規則を取り除き、描いた要素だけを残します。<a href="reference.html#strip-geodata">リファレンス</a>を参照。</td></tr>
+<tr><td><code>--geodata-dir DIR</code></td><td><code>pjsvg:geodata</code> の <code>src</code> のファイルを探すディレクトリ。既定は入力ファイルのあるディレクトリ（標準入力のときは現在のディレクトリ）。</td></tr>
+<tr><td><code>--version</code></td><td><code>pjsvgp</code> と版を表示して終わります。</td></tr>
+</table>
+<p>オプションはファイル名の前にも後にも書けます。長いオプションは省略せずに書きます。</p>
+
+<h2 id="exit">終了コードとメッセージ</h2>
+<table>
+<tr><th>終了コード</th><th>意味</th></tr>
+<tr><td>0</td><td>成功。GeoJSON の警告が標準エラーに出ることがあります。</td></tr>
+<tr><td>1</td><td>入力や使い方の誤り。解析の失敗、不明なオプション、定義されていない投影、不正な数値など。</td></tr>
+<tr><td>2</td><td>座標の式（<code>pjsvg:position</code>、<code>pjsvg:points</code>、<code>pjsvg:interpolate</code>）の構文の誤り、または GeoJSON のデータの構文・構造の誤り。</td></tr>
+<tr><td>その他</td><td>入力ファイルを開けない。終了コードはシステムのエラー番号（ファイルが無いときは 2）。</td></tr>
+</table>
+<p>ほとんどの誤りでは、標準エラーにメッセージが出ます（例: <code>Bad position syntax: '1;2'</code>）。投影の機能の失敗の一部は、元の pjsvg と同じく何も表示せずに終了コード 1 で終わります。<code>-d</code> を付けると理由が表示されます（例: <code>Unknown projection: 'merc'</code>）。</p>
+
+<h2 id="example-basic">例: 線と点</h2>
+<p><code>japan</code> という投影は、東経 137 度を中心にしたメルカトル図法で投影し、その結果を拡大・移動して 400 × 300 の図に収めます（SVG の <code>y</code> 軸は下向きなので、<code>y</code> の倍率は負にします）。経路は <code>pjsvg:points</code> から <code>d</code> を、<code>use</code> 要素は <code>pjsvg:position</code> から <code>x</code> と <code>y</code> を得ます。</p>
+<pre data-example="../examples/basic.svg"><code>&lt;svg xmlns="http://www.w3.org/2000/svg" xmlns:pjsvg="https://pjsvg.net/2021/pjsvg"
+     width="400" height="300" viewBox="0 0 400 300"&gt;
+  &lt;pjsvg:projection id="japan"&gt;
+    &lt;pjsvg:proj4 proj="merc" lon_0="137" ellps="WGS84"/&gt;
+    &lt;pjsvg:scale x="0.0002" y="-0.0002"/&gt;
+    &lt;pjsvg:translate x="200" y="1000"/&gt;
+  &lt;/pjsvg:projection&gt;
+  &lt;g pjsvg:projection="japan" fill="none" stroke="#1f6feb" stroke-width="2"&gt;
+    &lt;path pjsvg:points="130,31 135,34 139.7,35.7 141,38 141.5,40.5"/&gt;
+  &lt;/g&gt;
+  &lt;defs&gt;&lt;circle id="pin" r="5" fill="#d1242f"/&gt;&lt;/defs&gt;
+  &lt;use href="#pin" pjsvg:projection="japan" pjsvg:position="139.7,35.7"/&gt;
+&lt;/svg&gt;</code></pre>
+<pre><code>pjsvgp basic.svg &gt; basic.out.svg</code></pre>
+<pre class="wrap" data-example="../examples/basic.out.svg"><code>&lt;?xml version="1.0" encoding="UTF-8"?&gt;
+&lt;svg xmlns="http://www.w3.org/2000/svg" xmlns:pjsvg="https://pjsvg.net/2021/pjsvg" width="400" height="300" viewBox="0 0 400 300"&gt;
+  &lt;pjsvg:projection id="japan"&gt;
+    &lt;pjsvg:proj4 proj="merc" lon_0="137" ellps="WGS84"/&gt;
+    &lt;pjsvg:scale x="0.0002" y="-0.0002"/&gt;
+    &lt;pjsvg:translate x="200" y="1000"/&gt;
+  &lt;/pjsvg:projection&gt;
+  &lt;g pjsvg:projection="japan" fill="none" stroke="#1f6feb" stroke-width="2"&gt;
+    &lt;path pjsvg:points="130,31 135,34 139.7,35.7 141,38 141.5,40.5" d="M 44.153,277.851 L 155.472,199.018 260.113,153.103 289.056,89.377 300.188,17.777"/&gt;
+  &lt;/g&gt;
+  &lt;defs&gt;&lt;circle id="pin" r="5" fill="#d1242f"/&gt;&lt;/defs&gt;
+  &lt;use href="#pin" pjsvg:projection="japan" pjsvg:position="139.7,35.7" x="260.113" y="153.103"/&gt;
+&lt;/svg&gt;</code></pre>
+<figure>
+<img src="../examples/basic.out.svg" width="400" height="300" alt="例の出力。青い線と赤い点">
+<figcaption><a href="../examples/basic.svg">basic.svg</a> → <a href="../examples/basic.out.svg">basic.out.svg</a></figcaption>
+</figure>
+
+<h2 id="example-spline">例: なめらかな線</h2>
+<p>同じ点に <code>pjsvg:interpolate="spline"</code> を付けると、Bézier 曲線でできたなめらかな線になります（青）。灰色は折れ線のままのものです。ルート要素の <code>pjsvg:precision="1"</code> で、座標を小数点以下 3 桁ではなく 1 桁で書きます。</p>
+<pre data-example="../examples/spline.svg"><code>&lt;svg xmlns="http://www.w3.org/2000/svg" xmlns:pjsvg="https://pjsvg.net/2021/pjsvg"
+     width="400" height="300" viewBox="0 0 400 300" pjsvg:precision="1"&gt;
+  &lt;pjsvg:projection id="japan"&gt;
+    &lt;pjsvg:proj4 proj="merc" lon_0="137" ellps="WGS84"/&gt;
+    &lt;pjsvg:scale x="0.0002" y="-0.0002"/&gt;
+    &lt;pjsvg:translate x="200" y="1000"/&gt;
+  &lt;/pjsvg:projection&gt;
+  &lt;g pjsvg:projection="japan" fill="none" stroke-width="2"&gt;
+    &lt;path stroke="#8c959f" pjsvg:points="130,31 135,34 139.7,35.7 141,38 141.5,40.5"/&gt;
+    &lt;path stroke="#1f6feb" pjsvg:points="130,31 135,34 139.7,35.7 141,38 141.5,40.5"
+          pjsvg:interpolate="spline"/&gt;
+  &lt;/g&gt;
+&lt;/svg&gt;</code></pre>
+<pre class="wrap" data-example="../examples/spline.out.svg"><code>&lt;?xml version="1.0" encoding="UTF-8"?&gt;
+&lt;svg xmlns="http://www.w3.org/2000/svg" xmlns:pjsvg="https://pjsvg.net/2021/pjsvg" width="400" height="300" viewBox="0 0 400 300" pjsvg:precision="1"&gt;
+  &lt;pjsvg:projection id="japan"&gt;
+    &lt;pjsvg:proj4 proj="merc" lon_0="137" ellps="WGS84"/&gt;
+    &lt;pjsvg:scale x="0.0002" y="-0.0002"/&gt;
+    &lt;pjsvg:translate x="200" y="1000"/&gt;
+  &lt;/pjsvg:projection&gt;
+  &lt;g pjsvg:projection="japan" fill="none" stroke-width="2"&gt;
+    &lt;path stroke="#8c959f" pjsvg:points="130,31 135,34 139.7,35.7 141,38 141.5,40.5" d="M 44.2,277.9 L 155.5,199.0 260.1,153.1 289.1,89.4 300.2,17.8"/&gt;
+    &lt;path stroke="#1f6feb" pjsvg:points="130,31 135,34 139.7,35.7 141,38 141.5,40.5" pjsvg:interpolate="spline" d="M 44.2,277.9 C 76.6,251.2 120.1,216.7 155.5,199.0 190.8,181.3 239.7,168.0 260.1,153.1 280.6,138.2 286.0,110.7 289.1,89.4 292.1,68.0 296.7,39.3 300.2,17.8"/&gt;
+  &lt;/g&gt;
+&lt;/svg&gt;</code></pre>
+<figure>
+<img src="../examples/spline.out.svg" width="400" height="300" alt="同じ点を通る灰色の折れ線と青いなめらかな線">
+<figcaption><a href="../examples/spline.svg">spline.svg</a> → <a href="../examples/spline.out.svg">spline.out.svg</a></figcaption>
+</figure>
+
+<h2 id="example-geodata">例: GeoJSON のデータ</h2>
+<p><code>pjsvg:geodata</code> に GeoJSON の FeatureCollection を書きます。それを参照する <code>g</code> 要素が、<code>pjsvg:match</code> の規則で選んだ地物を描きます。道路にはクラス <code>road</code> を、そのうち <code>rank</code> が 1 のものには加えて <code>major</code> を付けます。湖には <code>lake</code> を付けます。点は記号 <code>#dot</code> で描きます。この例は PROJ を使わない投影で、度を拡大・移動しているだけです。</p>
+<pre data-example="../examples/geodata.svg"><code>&lt;svg xmlns="http://www.w3.org/2000/svg" xmlns:pjsvg="https://pjsvg.net/2021/pjsvg"
+     width="400" height="300" viewBox="0 0 400 300"&gt;
+  &lt;style&gt;
+    .road { fill: none; stroke: #8c959f; stroke-width: 2; }
+    .road.major { stroke: #d1242f; stroke-width: 3; }
+    .lake { fill: #a5d6ff; stroke: #1f6feb; }
+  &lt;/style&gt;
+  &lt;defs&gt;&lt;circle id="dot" r="4" fill="#1f2328"/&gt;&lt;/defs&gt;
+  &lt;pjsvg:projection id="plain"&gt;
+    &lt;pjsvg:scale x="40" y="-40"/&gt;
+    &lt;pjsvg:translate x="-5240" y="1480"/&gt;
+  &lt;/pjsvg:projection&gt;
+  &lt;pjsvg:geodata id="town"&gt;&lt;![CDATA[
+{"type": "FeatureCollection", "features": [
+  {"type": "Feature", "properties": {"kind": "road", "rank": 1},
+   "geometry": {"type": "LineString", "coordinates": [[131.5, 34], [134, 33.5], [140, 35]]}},
+  {"type": "Feature", "properties": {"kind": "road", "rank": 2},
+   "geometry": {"type": "LineString", "coordinates": [[134, 33.5], [135, 31.5]]}},
+  {"type": "Feature", "properties": {"kind": "lake"},
+   "geometry": {"type": "Polygon", "coordinates":
+     [[[136, 32], [138, 32], [138.5, 33], [136.5, 33.2], [136, 32]]]}},
+  {"type": "Feature", "properties": {"name": "A"},
+   "geometry": {"type": "Point", "coordinates": [134, 33.5]}}
+]}
+]]&gt;&lt;/pjsvg:geodata&gt;
+  &lt;g pjsvg:projection="plain" pjsvg:geodata="town"&gt;
+    &lt;pjsvg:match property="kind" value="road" class="road"&gt;
+      &lt;pjsvg:match property="rank" value="1" class="major"/&gt;
+      &lt;pjsvg:match/&gt;
+    &lt;/pjsvg:match&gt;
+    &lt;pjsvg:match property="kind" value="lake" class="lake"/&gt;
+    &lt;pjsvg:match geometry="point" symbol="#dot"/&gt;
+  &lt;/g&gt;
+&lt;/svg&gt;</code></pre>
+<p>描いた要素は、<code>g</code> の最後に、<code>&lt;g pjsvg:generated="geodata"&gt;</code> の中に加わります。</p>
+<pre class="wrap" data-example="../examples/geodata.out.svg"><code>&lt;?xml version="1.0" encoding="UTF-8"?&gt;
+&lt;svg xmlns="http://www.w3.org/2000/svg" xmlns:pjsvg="https://pjsvg.net/2021/pjsvg" width="400" height="300" viewBox="0 0 400 300"&gt;
+  &lt;style&gt;
+    .road { fill: none; stroke: #8c959f; stroke-width: 2; }
+    .road.major { stroke: #d1242f; stroke-width: 3; }
+    .lake { fill: #a5d6ff; stroke: #1f6feb; }
+  &lt;/style&gt;
+  &lt;defs&gt;&lt;circle id="dot" r="4" fill="#1f2328"/&gt;&lt;/defs&gt;
+  &lt;pjsvg:projection id="plain"&gt;
+    &lt;pjsvg:scale x="40" y="-40"/&gt;
+    &lt;pjsvg:translate x="-5240" y="1480"/&gt;
+  &lt;/pjsvg:projection&gt;
+  &lt;pjsvg:geodata id="town"&gt;&lt;![CDATA[
+{"type": "FeatureCollection", "features": [
+  {"type": "Feature", "properties": {"kind": "road", "rank": 1},
+   "geometry": {"type": "LineString", "coordinates": [[131.5, 34], [134, 33.5], [140, 35]]}},
+  {"type": "Feature", "properties": {"kind": "road", "rank": 2},
+   "geometry": {"type": "LineString", "coordinates": [[134, 33.5], [135, 31.5]]}},
+  {"type": "Feature", "properties": {"kind": "lake"},
+   "geometry": {"type": "Polygon", "coordinates":
+     [[[136, 32], [138, 32], [138.5, 33], [136.5, 33.2], [136, 32]]]}},
+  {"type": "Feature", "properties": {"name": "A"},
+   "geometry": {"type": "Point", "coordinates": [134, 33.5]}}
+]}
+]]&gt;&lt;/pjsvg:geodata&gt;
+  &lt;g pjsvg:projection="plain" pjsvg:geodata="town"&gt;
+    &lt;pjsvg:match property="kind" value="road" class="road"&gt;
+      &lt;pjsvg:match property="rank" value="1" class="major"/&gt;
+      &lt;pjsvg:match/&gt;
+    &lt;/pjsvg:match&gt;
+    &lt;pjsvg:match property="kind" value="lake" class="lake"/&gt;
+    &lt;pjsvg:match geometry="point" symbol="#dot"/&gt;
+  &lt;g xmlns:xlink="http://www.w3.org/1999/xlink" pjsvg:generated="geodata"&gt;
+&lt;path class="road major" d="M 20.000,120.000 L 120.000,140.000 360.000,80.000"/&gt;
+&lt;path class="road" d="M 120.000,140.000 L 160.000,220.000"/&gt;
+&lt;path class="lake" fill-rule="evenodd" d="M 200.000,200.000 L 280.000,200.000 300.000,160.000 220.000,152.000z"/&gt;
+&lt;use xlink:href="#dot" x="120.000" y="140.000"/&gt;
+&lt;/g&gt;&lt;/g&gt;
+&lt;/svg&gt;</code></pre>
+<figure>
+<img src="../examples/geodata.out.svg" width="400" height="300" alt="灰色と赤の道路、青い湖、黒い点">
+<figcaption><a href="../examples/geodata.svg">geodata.svg</a> → <a href="../examples/geodata.out.svg">geodata.out.svg</a></figcaption>
+</figure>
+
+<h2 id="reprocess">編集と再処理</h2>
+<p>出力には pjsvg の要素と属性がすべて残ります。出力を編集して（投影を変える、点や規則を加えるなど）、もう一度 <code>pjsvgp</code> にかけられます。変えずに出力を処理すると、バイト単位で同じ出力になります。GeoJSON から作った要素は、処理のたびに取り除いて描き直します。</p>
+<p>GeoJSON のデータを含めずに図を公開するときは、<code>--strip-geodata</code> を使います。取り除いたファイルはデータを描き直せないので、データを含むファイルを元として残しておいてください。</p>
+</main>
+<footer class="site">
+<p>pjsvg は <a href="https://github.com/pjsvg/pjsvg/blob/main/LICENSE">MIT ライセンス</a>のフリーソフトウェアです。ソースと配布: <a href="https://github.com/pjsvg/pjsvg">github.com/pjsvg/pjsvg</a>。</p>
+</footer>
+</body>
+</html>

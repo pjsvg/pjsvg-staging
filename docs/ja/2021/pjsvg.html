@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta name="robots" content="noindex">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>pjsvg の名前空間 — https://pjsvg.net/2021/pjsvg</title>
+<link rel="stylesheet" href="../../style.css">
+<link rel="alternate" hreflang="en" href="../../2021/pjsvg.html">
+</head>
+<body>
+<header class="site">
+<meta name="robots" content="noindex">
+<a class="brand" href="../index.html">pjsvg</a>
+<nav>
+<a href="../index.html">ホーム</a>
+<a href="../usage.html">使い方</a>
+<a href="../reference.html">リファレンス</a>
+<a href="pjsvg.html" aria-current="page">名前空間</a>
+<a href="https://github.com/pjsvg/pjsvg">GitHub</a>
+<a class="lang" href="../../2021/pjsvg.html" hreflang="en" lang="en">English</a>
+</nav>
+</header>
+<main>
+<h1>pjsvg の名前空間</h1>
+<p class="lead"><code>https://pjsvg.net/2021/pjsvg</code></p>
+<p>この URI は、pjsvg の要素と属性の XML の名前空間です。SVG の文書のルート要素で、ふつうは接頭辞 <code>pjsvg</code> で宣言します。</p>
+<pre><code>&lt;svg xmlns="http://www.w3.org/2000/svg" xmlns:pjsvg="https://pjsvg.net/2021/pjsvg"&gt;</code></pre>
+<p><code>pjsvgp</code> は、接頭辞ではなくこの URI で名前を判定します。この名前空間を使う文書は <a href="../usage.html"><code>pjsvgp</code></a> で処理し、経度・緯度の座標を投影した SVG の座標に置き換えます。名前空間はスキーマではなく、URI の先を読み込むこともありません。</p>
+
+<h2 id="names">名前</h2>
+<table>
+<tr><th>名前</th><th>種類</th><th>書く場所</th></tr>
+<tr><td><a href="../reference.html#projection"><code>projection</code></a></td><td>要素</td><td>投影を定義する</td></tr>
+<tr><td><a href="../reference.html#proj4"><code>proj4</code></a>、<a href="../reference.html#transform"><code>scale</code>、<code>translate</code>、<code>rotate</code></a></td><td>要素</td><td><code>projection</code> の子</td></tr>
+<tr><td><a href="../reference.html#geodata"><code>geodata</code></a></td><td>要素</td><td>GeoJSON のデータを定義する</td></tr>
+<tr><td><a href="../reference.html#match"><code>match</code></a></td><td>要素</td><td><code>pjsvg:geodata</code> を持つ <code>g</code> の中の規則</td></tr>
+<tr><td><a href="../reference.html#projection-attr"><code>projection</code></a></td><td>属性</td><td>SVG の要素</td></tr>
+<tr><td><a href="../reference.html#position"><code>position</code></a></td><td>属性</td><td>SVG の要素</td></tr>
+<tr><td><a href="../reference.html#points"><code>points</code></a>、<a href="../reference.html#interpolate"><code>interpolate</code></a>、<a href="../reference.html#eps"><code>eps</code></a></td><td>属性</td><td><code>path</code>（<code>interpolate</code> と <code>eps</code> は <code>pjsvg:geodata</code> を持つ <code>g</code> にも）</td></tr>
+<tr><td><a href="../reference.html#precision"><code>precision</code></a></td><td>属性</td><td>ルート要素</td></tr>
+<tr><td><a href="../reference.html#geodata-attr"><code>geodata</code></a></td><td>属性</td><td><code>g</code></td></tr>
+<tr><td><a href="../reference.html#generated"><code>generated</code></a></td><td>属性</td><td><code>pjsvgp</code> が生成した要素に書く</td></tr>
+</table>
+<p><code>projection</code> の子と、その属性（<code>x</code>、<code>y</code>、<code>th</code>、<code>proj4</code> の PROJ のパラメーター）は、局所名で判定します。<code>geodata</code> の属性（<code>id</code>、<code>src</code>）と <code>match</code> の属性は、名前空間を持ちません。</p>
+
+<h2 id="legacy">以前の URI</h2>
+<p>元の pjsvg 向けに書いた文書は、名前空間 <code>http://www.weather-server.com/2021/pjsvg</code> を使っています。これは <code>https://pjsvg.net/2021/pjsvg</code> とまったく同じ意味で、警告なしに引き続き使えます。新しく書く文書では、新しい URI を使ってください。</p>
+<ul>
+<li>1 つの文書の中で両方の URI を使えます。投影とデータは両者で共通です。</li>
+<li>名前空間の宣言は、そのまま出力に書きます。<code>pjsvgp</code> が一方の URI を他方に書き換えることはありません。</li>
+<li>1 つの要素に、両方の名前空間で同じ属性を書くこと（例: URI の違う <code>a:position</code> と <code>b:position</code>）はできません。<code>Duplicate pjsvg attribute: 'position'</code>（終了コード 1）で失敗します。</li>
+</ul>
+</main>
+<footer class="site">
+<p>pjsvg は <a href="https://github.com/pjsvg/pjsvg/blob/main/LICENSE">MIT ライセンス</a>のフリーソフトウェアです。ソースと配布: <a href="https://github.com/pjsvg/pjsvg">github.com/pjsvg/pjsvg</a>。</p>
+</footer>
+</body>
+</html>

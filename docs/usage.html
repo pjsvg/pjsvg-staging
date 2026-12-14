@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta name="robots" content="noindex">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Usage — pjsvg</title>
+<link rel="stylesheet" href="style.css">
+<link rel="alternate" hreflang="ja" href="ja/usage.html">
+</head>
+<body>
+<header class="site">
+<meta name="robots" content="noindex">
+<a class="brand" href="index.html">pjsvg</a>
+<nav>
+<a href="index.html">Home</a>
+<a href="usage.html" aria-current="page">Usage</a>
+<a href="reference.html">Reference</a>
+<a href="2021/pjsvg.html">Namespace</a>
+<a href="https://github.com/pjsvg/pjsvg">GitHub</a>
+<a class="lang" href="ja/usage.html" hreflang="ja" lang="ja">日本語</a>
+</nav>
+</header>
+<main>
+<h1>Usage</h1>
+<ul class="toc">
+<li><a href="#install">Install</a></li>
+<li><a href="#command">Command line</a></li>
+<li><a href="#exit">Exit status and messages</a></li>
+<li><a href="#example-basic">Example: a line and a point</a></li>
+<li><a href="#example-spline">Example: a smooth line</a></li>
+<li><a href="#example-geodata">Example: GeoJSON data</a></li>
+<li><a href="#reprocess">Editing and running again</a></li>
+</ul>
+
+<h2 id="install">Install</h2>
+<pre><code>curl -fsSL https://github.com/pjsvg/pjsvg/releases/latest/download/install.sh | bash</code></pre>
+<p>The script first asks where to install:</p>
+<table>
+<tr><th>Choice</th><th>Where</th><th>Requirements</th></tr>
+<tr><td>System</td><td><code>/usr/local/bin</code></td><td>RHEL-family 9 and 10, Debian 12 and 13, Ubuntu 24.04 (x86_64). Installs libproj from the OS packages, using <code>sudo</code>.</td></tr>
+<tr><td>Local</td><td><code>~/.local/bin</code></td><td>Any Linux x86_64 with glibc 2.28 or later. The binary includes PROJ, so no packages and no <code>sudo</code> are needed.</td></tr>
+</table>
+<p>To choose without the question (for example in CI, where there is no terminal), add <code>--system</code> or <code>--local</code>:</p>
+<pre><code>curl -fsSL https://github.com/pjsvg/pjsvg/releases/latest/download/install.sh | bash -s -- --local</code></pre>
+<p>The latest release is installed by default. To install a particular version, set <code>PJSVG_VERSION</code> (for example <code>PJSVG_VERSION=0.2.0</code>) for <code>bash</code>. Run the script with <code>--help</code> for all options. The files are on the <a href="https://github.com/pjsvg/pjsvg/releases/latest">releases page</a>; you can also unpack a tar.gz and put <code>pjsvgp</code> in a directory on your <code>PATH</code> (the system build needs <code>libproj.so.25</code>).</p>
+<p>To update, run the same command again. To uninstall, remove <code>pjsvgp</code> and the license file:</p>
+<pre><code>sudo rm /usr/local/bin/pjsvgp &amp;&amp; sudo rm -r /usr/local/share/doc/pjsvg   # system
+rm ~/.local/bin/pjsvgp &amp;&amp; rm -r ~/.local/share/doc/pjsvg                 # local</code></pre>
+
+<h2 id="command">Command line</h2>
+<pre><code>pjsvgp [-d | --debug]... [--strip-geodata] [--geodata-dir DIR] &lt;pjsvg_file | -&gt;
+pjsvgp --version</code></pre>
+<p><code>pjsvgp</code> reads one file (<code>-</code> for standard input) and writes the processed document to standard output. Output is written only when the whole document has been processed successfully; on any error, standard output is empty.</p>
+<table>
+<tr><th>Option</th><th>Meaning</th></tr>
+<tr><td><code>-d</code>, <code>--debug</code></td><td>Print the reason for failures that are otherwise silent (see below). Repeat (<code>-dd</code>, <code>-ddd</code>) for more detail.</td></tr>
+<tr><td><code>--strip-geodata</code></td><td>Remove the GeoJSON data and rules from the output and keep only the drawn elements. See <a href="reference.html#strip-geodata">Reference</a>.</td></tr>
+<tr><td><code>--geodata-dir DIR</code></td><td>Directory for the <code>src</code> files of <code>pjsvg:geodata</code>. By default, the directory of the input file (the current directory for standard input).</td></tr>
+<tr><td><code>--version</code></td><td>Print <code>pjsvgp</code> and the version, and exit.</td></tr>
+</table>
+<p>Options may come before or after the file name. Long options must be written in full.</p>
+
+<h2 id="exit">Exit status and messages</h2>
+<table>
+<tr><th>Status</th><th>Meaning</th></tr>
+<tr><td>0</td><td>Success. GeoJSON warnings may still be printed to standard error.</td></tr>
+<tr><td>1</td><td>Invalid input or usage: a parse error, an unknown option, an undefined projection, an invalid number, and so on.</td></tr>
+<tr><td>2</td><td>A syntax error in a coordinate expression (<code>pjsvg:position</code>, <code>pjsvg:points</code>, <code>pjsvg:interpolate</code>) , or a syntax or structure error in GeoJSON data.</td></tr>
+<tr><td>other</td><td>The input file could not be opened. The status is the system error number (2 for a missing file).</td></tr>
+</table>
+<p>Most errors print a message to standard error, for example <code>Bad position syntax: '1;2'</code>. Some failures of the projection features print nothing and only exit with status 1, as the original pjsvg did; add <code>-d</code> to see the reason, for example <code>Unknown projection: 'merc'</code>.</p>
+
+<h2 id="example-basic">Example: a line and a point</h2>
+<p>A projection named <code>japan</code> uses Mercator centred on 137°E, then scales and moves the result into a 400 × 300 picture (the <code>y</code> scale is negative because SVG's <code>y</code> axis points down). The path gets its <code>d</code> from <code>pjsvg:points</code>, and the <code>use</code> element gets <code>x</code> and <code>y</code> from <code>pjsvg:position</code>.</p>
+<pre data-example="examples/basic.svg"><code>&lt;svg xmlns="http://www.w3.org/2000/svg" xmlns:pjsvg="https://pjsvg.net/2021/pjsvg"
+     width="400" height="300" viewBox="0 0 400 300"&gt;
+  &lt;pjsvg:projection id="japan"&gt;
+    &lt;pjsvg:proj4 proj="merc" lon_0="137" ellps="WGS84"/&gt;
+    &lt;pjsvg:scale x="0.0002" y="-0.0002"/&gt;
+    &lt;pjsvg:translate x="200" y="1000"/&gt;
+  &lt;/pjsvg:projection&gt;
+  &lt;g pjsvg:projection="japan" fill="none" stroke="#1f6feb" stroke-width="2"&gt;
+    &lt;path pjsvg:points="130,31 135,34 139.7,35.7 141,38 141.5,40.5"/&gt;
+  &lt;/g&gt;
+  &lt;defs&gt;&lt;circle id="pin" r="5" fill="#d1242f"/&gt;&lt;/defs&gt;
+  &lt;use href="#pin" pjsvg:projection="japan" pjsvg:position="139.7,35.7"/&gt;
+&lt;/svg&gt;</code></pre>
+<pre><code>pjsvgp basic.svg &gt; basic.out.svg</code></pre>
+<pre class="wrap" data-example="examples/basic.out.svg"><code>&lt;?xml version="1.0" encoding="UTF-8"?&gt;
+&lt;svg xmlns="http://www.w3.org/2000/svg" xmlns:pjsvg="https://pjsvg.net/2021/pjsvg" width="400" height="300" viewBox="0 0 400 300"&gt;
+  &lt;pjsvg:projection id="japan"&gt;
+    &lt;pjsvg:proj4 proj="merc" lon_0="137" ellps="WGS84"/&gt;
+    &lt;pjsvg:scale x="0.0002" y="-0.0002"/&gt;
+    &lt;pjsvg:translate x="200" y="1000"/&gt;
+  &lt;/pjsvg:projection&gt;
+  &lt;g pjsvg:projection="japan" fill="none" stroke="#1f6feb" stroke-width="2"&gt;
+    &lt;path pjsvg:points="130,31 135,34 139.7,35.7 141,38 141.5,40.5" d="M 44.153,277.851 L 155.472,199.018 260.113,153.103 289.056,89.377 300.188,17.777"/&gt;
+  &lt;/g&gt;
+  &lt;defs&gt;&lt;circle id="pin" r="5" fill="#d1242f"/&gt;&lt;/defs&gt;
+  &lt;use href="#pin" pjsvg:projection="japan" pjsvg:position="139.7,35.7" x="260.113" y="153.103"/&gt;
+&lt;/svg&gt;</code></pre>
+<figure>
+<img src="examples/basic.out.svg" width="400" height="300" alt="The output of the example: a blue line and a red point">
+<figcaption><a href="examples/basic.svg">basic.svg</a> → <a href="examples/basic.out.svg">basic.out.svg</a></figcaption>
+</figure>
+
+<h2 id="example-spline">Example: a smooth line</h2>
+<p>The same points with <code>pjsvg:interpolate="spline"</code> become a smooth curve made of Bézier segments (blue); the grey line is the straight version. <code>pjsvg:precision="1"</code> on the root element writes one decimal place instead of three.</p>
+<pre data-example="examples/spline.svg"><code>&lt;svg xmlns="http://www.w3.org/2000/svg" xmlns:pjsvg="https://pjsvg.net/2021/pjsvg"
+     width="400" height="300" viewBox="0 0 400 300" pjsvg:precision="1"&gt;
+  &lt;pjsvg:projection id="japan"&gt;
+    &lt;pjsvg:proj4 proj="merc" lon_0="137" ellps="WGS84"/&gt;
+    &lt;pjsvg:scale x="0.0002" y="-0.0002"/&gt;
+    &lt;pjsvg:translate x="200" y="1000"/&gt;
+  &lt;/pjsvg:projection&gt;
+  &lt;g pjsvg:projection="japan" fill="none" stroke-width="2"&gt;
+    &lt;path stroke="#8c959f" pjsvg:points="130,31 135,34 139.7,35.7 141,38 141.5,40.5"/&gt;
+    &lt;path stroke="#1f6feb" pjsvg:points="130,31 135,34 139.7,35.7 141,38 141.5,40.5"
+          pjsvg:interpolate="spline"/&gt;
+  &lt;/g&gt;
+&lt;/svg&gt;</code></pre>
+<pre class="wrap" data-example="examples/spline.out.svg"><code>&lt;?xml version="1.0" encoding="UTF-8"?&gt;
+&lt;svg xmlns="http://www.w3.org/2000/svg" xmlns:pjsvg="https://pjsvg.net/2021/pjsvg" width="400" height="300" viewBox="0 0 400 300" pjsvg:precision="1"&gt;
+  &lt;pjsvg:projection id="japan"&gt;
+    &lt;pjsvg:proj4 proj="merc" lon_0="137" ellps="WGS84"/&gt;
+    &lt;pjsvg:scale x="0.0002" y="-0.0002"/&gt;
+    &lt;pjsvg:translate x="200" y="1000"/&gt;
+  &lt;/pjsvg:projection&gt;
+  &lt;g pjsvg:projection="japan" fill="none" stroke-width="2"&gt;
+    &lt;path stroke="#8c959f" pjsvg:points="130,31 135,34 139.7,35.7 141,38 141.5,40.5" d="M 44.2,277.9 L 155.5,199.0 260.1,153.1 289.1,89.4 300.2,17.8"/&gt;
+    &lt;path stroke="#1f6feb" pjsvg:points="130,31 135,34 139.7,35.7 141,38 141.5,40.5" pjsvg:interpolate="spline" d="M 44.2,277.9 C 76.6,251.2 120.1,216.7 155.5,199.0 190.8,181.3 239.7,168.0 260.1,153.1 280.6,138.2 286.0,110.7 289.1,89.4 292.1,68.0 296.7,39.3 300.2,17.8"/&gt;
+  &lt;/g&gt;
+&lt;/svg&gt;</code></pre>
+<figure>
+<img src="examples/spline.out.svg" width="400" height="300" alt="A grey polyline and a blue smooth curve through the same points">
+<figcaption><a href="examples/spline.svg">spline.svg</a> → <a href="examples/spline.out.svg">spline.out.svg</a></figcaption>
+</figure>
+
+<h2 id="example-geodata">Example: GeoJSON data</h2>
+<p><code>pjsvg:geodata</code> holds a GeoJSON FeatureCollection. The <code>g</code> element that refers to it draws the features chosen by its <code>pjsvg:match</code> rules: roads get the class <code>road</code>, and the road with <code>rank</code> 1 also gets <code>major</code>; the lake gets <code>lake</code>; the point is drawn with the symbol <code>#dot</code>. This example uses a projection without PROJ: degrees are only scaled and moved.</p>
+<pre data-example="examples/geodata.svg"><code>&lt;svg xmlns="http://www.w3.org/2000/svg" xmlns:pjsvg="https://pjsvg.net/2021/pjsvg"
+     width="400" height="300" viewBox="0 0 400 300"&gt;
+  &lt;style&gt;
+    .road { fill: none; stroke: #8c959f; stroke-width: 2; }
+    .road.major { stroke: #d1242f; stroke-width: 3; }
+    .lake { fill: #a5d6ff; stroke: #1f6feb; }
+  &lt;/style&gt;
+  &lt;defs&gt;&lt;circle id="dot" r="4" fill="#1f2328"/&gt;&lt;/defs&gt;
+  &lt;pjsvg:projection id="plain"&gt;
+    &lt;pjsvg:scale x="40" y="-40"/&gt;
+    &lt;pjsvg:translate x="-5240" y="1480"/&gt;
+  &lt;/pjsvg:projection&gt;
+  &lt;pjsvg:geodata id="town"&gt;&lt;![CDATA[
+{"type": "FeatureCollection", "features": [
+  {"type": "Feature", "properties": {"kind": "road", "rank": 1},
+   "geometry": {"type": "LineString", "coordinates": [[131.5, 34], [134, 33.5], [140, 35]]}},
+  {"type": "Feature", "properties": {"kind": "road", "rank": 2},
+   "geometry": {"type": "LineString", "coordinates": [[134, 33.5], [135, 31.5]]}},
+  {"type": "Feature", "properties": {"kind": "lake"},
+   "geometry": {"type": "Polygon", "coordinates":
+     [[[136, 32], [138, 32], [138.5, 33], [136.5, 33.2], [136, 32]]]}},
+  {"type": "Feature", "properties": {"name": "A"},
+   "geometry": {"type": "Point", "coordinates": [134, 33.5]}}
+]}
+]]&gt;&lt;/pjsvg:geodata&gt;
+  &lt;g pjsvg:projection="plain" pjsvg:geodata="town"&gt;
+    &lt;pjsvg:match property="kind" value="road" class="road"&gt;
+      &lt;pjsvg:match property="rank" value="1" class="major"/&gt;
+      &lt;pjsvg:match/&gt;
+    &lt;/pjsvg:match&gt;
+    &lt;pjsvg:match property="kind" value="lake" class="lake"/&gt;
+    &lt;pjsvg:match geometry="point" symbol="#dot"/&gt;
+  &lt;/g&gt;
+&lt;/svg&gt;</code></pre>
+<p>The drawn elements are added at the end of the <code>g</code>, inside <code>&lt;g pjsvg:generated="geodata"&gt;</code>:</p>
+<pre class="wrap" data-example="examples/geodata.out.svg"><code>&lt;?xml version="1.0" encoding="UTF-8"?&gt;
+&lt;svg xmlns="http://www.w3.org/2000/svg" xmlns:pjsvg="https://pjsvg.net/2021/pjsvg" width="400" height="300" viewBox="0 0 400 300"&gt;
+  &lt;style&gt;
+    .road { fill: none; stroke: #8c959f; stroke-width: 2; }
+    .road.major { stroke: #d1242f; stroke-width: 3; }
+    .lake { fill: #a5d6ff; stroke: #1f6feb; }
+  &lt;/style&gt;
+  &lt;defs&gt;&lt;circle id="dot" r="4" fill="#1f2328"/&gt;&lt;/defs&gt;
+  &lt;pjsvg:projection id="plain"&gt;
+    &lt;pjsvg:scale x="40" y="-40"/&gt;
+    &lt;pjsvg:translate x="-5240" y="1480"/&gt;
+  &lt;/pjsvg:projection&gt;
+  &lt;pjsvg:geodata id="town"&gt;&lt;![CDATA[
+{"type": "FeatureCollection", "features": [
+  {"type": "Feature", "properties": {"kind": "road", "rank": 1},
+   "geometry": {"type": "LineString", "coordinates": [[131.5, 34], [134, 33.5], [140, 35]]}},
+  {"type": "Feature", "properties": {"kind": "road", "rank": 2},
+   "geometry": {"type": "LineString", "coordinates": [[134, 33.5], [135, 31.5]]}},
+  {"type": "Feature", "properties": {"kind": "lake"},
+   "geometry": {"type": "Polygon", "coordinates":
+     [[[136, 32], [138, 32], [138.5, 33], [136.5, 33.2], [136, 32]]]}},
+  {"type": "Feature", "properties": {"name": "A"},
+   "geometry": {"type": "Point", "coordinates": [134, 33.5]}}
+]}
+]]&gt;&lt;/pjsvg:geodata&gt;
+  &lt;g pjsvg:projection="plain" pjsvg:geodata="town"&gt;
+    &lt;pjsvg:match property="kind" value="road" class="road"&gt;
+      &lt;pjsvg:match property="rank" value="1" class="major"/&gt;
+      &lt;pjsvg:match/&gt;
+    &lt;/pjsvg:match&gt;
+    &lt;pjsvg:match property="kind" value="lake" class="lake"/&gt;
+    &lt;pjsvg:match geometry="point" symbol="#dot"/&gt;
+  &lt;g xmlns:xlink="http://www.w3.org/1999/xlink" pjsvg:generated="geodata"&gt;
+&lt;path class="road major" d="M 20.000,120.000 L 120.000,140.000 360.000,80.000"/&gt;
+&lt;path class="road" d="M 120.000,140.000 L 160.000,220.000"/&gt;
+&lt;path class="lake" fill-rule="evenodd" d="M 200.000,200.000 L 280.000,200.000 300.000,160.000 220.000,152.000z"/&gt;
+&lt;use xlink:href="#dot" x="120.000" y="140.000"/&gt;
+&lt;/g&gt;&lt;/g&gt;
+&lt;/svg&gt;</code></pre>
+<figure>
+<img src="examples/geodata.out.svg" width="400" height="300" alt="Two grey and red roads, a blue lake and a black point">
+<figcaption><a href="examples/geodata.svg">geodata.svg</a> → <a href="examples/geodata.out.svg">geodata.out.svg</a></figcaption>
+</figure>
+
+<h2 id="reprocess">Editing and running again</h2>
+<p>The output keeps all pjsvg elements and attributes. You can edit it (change a projection, add points or rules) and run <code>pjsvgp</code> on it again. Running <code>pjsvgp</code> on its own output without changes gives exactly the same bytes. Elements generated from GeoJSON are removed and drawn again each time.</p>
+<p>To publish a picture without the GeoJSON data, use <code>--strip-geodata</code>. Keep the file with the data as your source, because a stripped file can no longer redraw the data.</p>
+</main>
+<footer class="site">
+<p>pjsvg is free software under the <a href="https://github.com/pjsvg/pjsvg/blob/main/LICENSE">MIT License</a>. Source and releases: <a href="https://github.com/pjsvg/pjsvg">github.com/pjsvg/pjsvg</a>.</p>
+</footer>
+</body>
+</html>

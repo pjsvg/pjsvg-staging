@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:pjsvg="https://pjsvg.net/2021/pjsvg"
+     width="400" height="300" viewBox="0 0 400 300">
+  <style>
+    .road { fill: none; stroke: #8c959f; stroke-width: 2; }
+    .road.major { stroke: #d1242f; stroke-width: 3; }
+    .lake { fill: #a5d6ff; stroke: #1f6feb; }
+  </style>
+  <defs><circle id="dot" r="4" fill="#1f2328"/></defs>
+  <pjsvg:projection id="plain">
+    <pjsvg:scale x="40" y="-40"/>
+    <pjsvg:translate x="-5240" y="1480"/>
+  </pjsvg:projection>
+  <pjsvg:geodata id="town"><![CDATA[
+{"type": "FeatureCollection", "features": [
+  {"type": "Feature", "properties": {"kind": "road", "rank": 1},
+   "geometry": {"type": "LineString", "coordinates": [[131.5, 34], [134, 33.5], [140, 35]]}},
+  {"type": "Feature", "properties": {"kind": "road", "rank": 2},
+   "geometry": {"type": "LineString", "coordinates": [[134, 33.5], [135, 31.5]]}},
+  {"type": "Feature", "properties": {"kind": "lake"},
+   "geometry": {"type": "Polygon", "coordinates":
+     [[[136, 32], [138, 32], [138.5, 33], [136.5, 33.2], [136, 32]]]}},
+  {"type": "Feature", "properties": {"name": "A"},
+   "geometry": {"type": "Point", "coordinates": [134, 33.5]}}
+]}
+]]></pjsvg:geodata>
+  <g pjsvg:projection="plain" pjsvg:geodata="town">
+    <pjsvg:match property="kind" value="road" class="road">
+      <pjsvg:match property="rank" value="1" class="major"/>
+      <pjsvg:match/>
+    </pjsvg:match>
+    <pjsvg:match property="kind" value="lake" class="lake"/>
+    <pjsvg:match geometry="point" symbol="#dot"/>
+  </g>
+</svg>

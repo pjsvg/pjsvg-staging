@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta name="robots" content="noindex">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>リファレンス — pjsvg</title>
+<link rel="stylesheet" href="../style.css">
+<link rel="alternate" hreflang="en" href="../reference.html">
+</head>
+<body>
+<header class="site">
+<meta name="robots" content="noindex">
+<a class="brand" href="index.html">pjsvg</a>
+<nav>
+<a href="index.html">ホーム</a>
+<a href="usage.html">使い方</a>
+<a href="reference.html" aria-current="page">リファレンス</a>
+<a href="2021/pjsvg.html">名前空間</a>
+<a href="https://github.com/pjsvg/pjsvg">GitHub</a>
+<a class="lang" href="../reference.html" hreflang="en" lang="en">English</a>
+</nav>
+</header>
+<main>
+<h1>リファレンス</h1>
+<p>pjsvg のすべての要素と属性を説明します。例では接頭辞 <code>pjsvg:</code> を名前空間 <code>https://pjsvg.net/2021/pjsvg</code> に結び付けています。名前は名前空間の URI で判定するので、接頭辞は何でもかまいません。<a href="2021/pjsvg.html">名前空間</a>を参照してください。</p>
+<ul class="toc">
+<li><a href="#processing">文書の処理のしかた</a></li>
+<li><a href="#projection">pjsvg:projection（要素）</a></li>
+<li><a href="#proj4">pjsvg:proj4</a></li>
+<li><a href="#transform">pjsvg:scale、pjsvg:translate、pjsvg:rotate</a></li>
+<li><a href="#projection-attr">pjsvg:projection（属性）</a></li>
+<li><a href="#position">pjsvg:position</a></li>
+<li><a href="#points">pjsvg:points</a></li>
+<li><a href="#interpolate">pjsvg:interpolate</a></li>
+<li><a href="#eps">pjsvg:eps</a></li>
+<li><a href="#precision">pjsvg:precision</a></li>
+<li><a href="#geodata">pjsvg:geodata（要素）</a></li>
+<li><a href="#geodata-attr">pjsvg:geodata（属性）</a></li>
+<li><a href="#match">pjsvg:match</a></li>
+<li><a href="#generated">生成する要素</a></li>
+<li><a href="#strip-geodata">--strip-geodata</a></li>
+</ul>
+
+<h2 id="processing">文書の処理のしかた</h2>
+<ul>
+<li><code>pjsvgp</code> は、ルート要素の子を、文書の順に深さ優先でたどります。ルート要素自身の属性は、<code>pjsvg:precision</code> を除いて処理しません。</li>
+<li>座標は度で表した経度と緯度です。各点を PROJ で投影し（投影に <code>pjsvg:proj4</code> があるとき）、続けて投影の拡大・移動・回転の手順で変換します。</li>
+<li>結果は SVG のふつうの属性に書きます。経路は <code>d</code>、点は <code>x</code> と <code>y</code> です。そのほかは読んだとおりに書きます。</li>
+<li>最初の誤りで処理を止め、標準出力には何も書きません。</li>
+</ul>
+
+<h2 id="projection"><code>pjsvg:projection</code>（要素）</h2>
+<pre><code>&lt;pjsvg:projection id="japan"&gt;
+  &lt;pjsvg:proj4 proj="merc" lon_0="137" ellps="WGS84"/&gt;
+  &lt;pjsvg:scale x="0.0002" y="-0.0002"/&gt;
+  &lt;pjsvg:translate x="200" y="1000"/&gt;
+&lt;/pjsvg:projection&gt;</code></pre>
+<p>投影を定義します。初めは恒等変換（度をそのまま使う）で、子を文書の順に適用します。<code>id</code> があれば、その名前で登録し、後に書いた <a href="#projection-attr"><code>pjsvg:projection</code> 属性</a>から使えるようにします。</p>
+<ul>
+<li><code>id</code> は空にできません。同じ <code>id</code> の定義が 2 つあれば、最初のものを使います。</li>
+<li>子は局所名（<code>proj4</code>、<code>scale</code>、<code>translate</code>、<code>rotate</code>）だけで判定します。そのほかの子は無視します。</li>
+<li>定義した投影は、その後の兄弟の要素のうち投影を指定していないものにも、現在の投影として使われます（元の pjsvg から引き継いだ動作です）。思わぬ結果を避けるため、投影が要る要素には、その要素か祖先に <code>pjsvg:projection</code> 属性を書いてください。</li>
+</ul>
+
+<h3 id="proj4"><code>pjsvg:proj4</code></h3>
+<p>PROJ の投影を設定します。属性 <code>name="value"</code> は PROJ の定義の <code>+name=value</code> に、属性 <code>no_defs</code> は <code>+no_defs</code> になります。例えば <code>&lt;pjsvg:proj4 proj="merc" lon_0="137" ellps="WGS84"/&gt;</code> は <code>+proj=merc +lon_0=137 +ellps=WGS84</code> です。パラメーターは <a href="https://proj.org/en/stable/operations/projections/">PROJ の投影の一覧</a>を参照してください。</p>
+<ul>
+<li>属性は 1 つ以上必要です。PROJ が投影を作れなければ、PROJ のメッセージを出して失敗します。</li>
+<li><code>pjsvg:proj4</code> は投影全体を置き換えるので、それより前に書いた拡大・移動・回転の手順は失われます。<code>pjsvg:proj4</code> を最初に書いてください。</li>
+</ul>
+
+<h3 id="transform"><code>pjsvg:scale</code>、<code>pjsvg:translate</code>、<code>pjsvg:rotate</code></h3>
+<table>
+<tr><th>要素</th><th>属性（既定値）</th><th>点 (x, y) への効果</th></tr>
+<tr><td><code>scale</code></td><td><code>x</code>（1）、<code>y</code>（1）</td><td>(x · sx, y · sy)</td></tr>
+<tr><td><code>translate</code></td><td><code>x</code>（0）、<code>y</code>（0）</td><td>(x + dx, y + dy)</td></tr>
+<tr><td><code>rotate</code></td><td><code>th</code>（0）。単位は度</td><td>(x cos θ − y sin θ, x sin θ + y cos θ)</td></tr>
+</table>
+<p>手順は、投影した点に文書の順で適用するので、順序で結果が変わります。<code>translate</code> の後に <code>scale</code> を書くと移動の量も拡大されますが、<code>scale</code> の後に <code>translate</code> を書くと拡大されません。値は数値として読める部分までを使います（<code>2px</code> は 2）。数値で始まらない値は誤りです。</p>
+
+<h2 id="projection-attr"><code>pjsvg:projection</code>（属性）</h2>
+<pre><code>&lt;g pjsvg:projection="japan"&gt; … &lt;/g&gt;</code></pre>
+<p>SVG の要素に書きます。その要素と子孫に、この <code>id</code> の投影を使います。要素を抜けると、前の投影に戻ります。文書のそれより前で定義されていない <code>id</code> を参照すると誤りです（終了コード 1。理由は <code>-d</code> で表示されます）。</p>
+
+<h2 id="position"><code>pjsvg:position</code></h2>
+<pre><code>&lt;use href="#pin" pjsvg:projection="japan" pjsvg:position="139.7,35.7"/&gt;</code></pre>
+<p>SVG の要素に書きます。点 <code>経度,緯度</code>（または <code>経度 緯度</code>）を投影し、結果をその要素の <code>x</code> と <code>y</code> 属性に書きます（既にあれば置き換えます）。<code>use</code>、<code>text</code>、<code>image</code>、<code>rect</code> など、<code>x</code> と <code>y</code> で位置が決まる要素に使ってください。</p>
+<ul>
+<li>現在の投影が無ければ、座標をそのまま書きます。</li>
+<li>2 つの数値として読めない値は誤りです（<code>Bad position syntax: '…'</code>、終了コード 2）。</li>
+</ul>
+
+<h2 id="points"><code>pjsvg:points</code></h2>
+<pre><code>&lt;path pjsvg:points="130,31 135,34 139.7,35.7 z"/&gt;</code></pre>
+<p><code>path</code> に書きます。点を <code>経度,緯度</code> の組で、空白で区切って並べます。最後の <code>z</code>（または <code>Z</code>）で経路を閉じます。結果を <code>M x,y L x,y …</code> の形で <code>d</code> に書きます（既にあれば置き換えます）。<code>pjsvg:points</code> は出力に残ります。</p>
+<ul>
+<li>カンマは経度と緯度の間にだけ書きます。組と組の間は空白で区切ります。</li>
+<li>不正な値や空の値は誤りです（<code>Invalid 'points' expression: '…'</code>、終了コード 2）。</li>
+<li><code>pjsvg:points</code> を持つ経路には、現在の投影が必要です。無ければ失敗します（終了コード 1）。</li>
+</ul>
+
+<h3 id="interpolate"><code>pjsvg:interpolate</code></h3>
+<table>
+<tr><th>値</th><th>結果</th></tr>
+<tr><td>（なし）</td><td>点の間を直線で結ぶ: <code>M x,y L x,y …</code></td></tr>
+<tr><td><code>spline</code></td><td>点を通るなめらかな 3 次スプラインを Bézier 曲線で書く: <code>M x,y C …</code>。点が 2 個以下なら直線。</td></tr>
+<tr><td><code>spline(shortlines)</code></td><td>同じスプラインを、出力の座標で長さ 1 の短い直線の列で書く。点が 2 個以下なら直線。</td></tr>
+</table>
+<p>そのほかの値は誤りです（<code>Invalid 'interpolate' expression: '…'</code>、終了コード 2）。<code>spline(shortlines)</code> では、出力の単位での線の長さに応じて点の数が増えるので、先に投影を適当な大きさに拡大・縮小してください。</p>
+
+<h3 id="eps"><code>pjsvg:eps</code></h3>
+<p>長い線を投影の曲がりに沿わせるための、適応的な分割です。<code>pjsvg:eps</code> が 0.001 より大きいと、区間ごとに、その中点（経度と緯度での中点を投影したもの）に点を加えます。その点が直線から離れていれば、2 つに分けた区間を同じように分けていきます。「離れている」とは、投影した中点と、投影した両端の中点との距離の 2 乗（<code>dx² + dy²</code>。出力の単位）が <code>eps</code> より大きいことです。<code>eps</code> と比べるのは距離の 2 乗であることに注意してください。0.001 以下なら点を加えません。</p>
+
+<h3 id="precision"><code>pjsvg:precision</code></h3>
+<pre><code>&lt;svg xmlns="http://www.w3.org/2000/svg" xmlns:pjsvg="https://pjsvg.net/2021/pjsvg" pjsvg:precision="1"&gt;</code></pre>
+<p>ルート要素にだけ書きます。出力するすべての座標の小数点以下の桁数で、0 から 12 の整数です。既定は 3 です。不正な値は誤りです（<code>Invalid precision: '…'</code>、終了コード 1）。<code>pjsvg:eps</code> と <code>spline(shortlines)</code> の長さには影響しません。</p>
+
+<h2 id="geodata"><code>pjsvg:geodata</code>（要素）</h2>
+<pre><code>&lt;pjsvg:geodata id="town"&gt;&lt;![CDATA[
+{"type": "FeatureCollection", "features": [ … ]}
+]]&gt;&lt;/pjsvg:geodata&gt;
+
+&lt;pjsvg:geodata id="coast" src="data/coast.geojson"/&gt;</code></pre>
+<p>GeoJSON のデータを定義します。データは要素の本文に書くか（CDATA セクションにすると <code>&lt;</code> や <code>&amp;</code> をエスケープせずに済みます）、<code>src</code> で指定したファイルに置きます。データは要素をたどった時点で読んで検査し、要素は出力に残ります。</p>
+<ul>
+<li><code>id</code> は必須で、<code>pjsvg:geodata</code> 要素の中で重なってはいけません。投影の <code>id</code> とは別です。</li>
+<li>最上位は FeatureCollection、Feature、ジオメトリのどれかです。ジオメトリは Point、MultiPoint、LineString、MultiLineString、Polygon、MultiPolygon、GeometryCollection で、位置は度で表した <code>[経度, 緯度]</code> です。</li>
+<li>JSON は厳密な形（RFC 8259）で書きます。コメントや末尾のカンマは使えません。構文と構造の誤りは、行と桁、または JSON Pointer で示し、終了コード 2 で失敗します。</li>
+<li><code>src</code> は <code>..</code> を含まない相対パスで、URL は使えません。入力ファイルのあるディレクトリ（または <code>--geodata-dir</code>）から解決します。<code>src</code> を書いたときは、要素を空にします（空白とコメントは書けます）。</li>
+<li>位置が 2 個未満の LineString と、位置が 4 個未満のリングを含む Polygon は描かず、閉じていないリングは閉じます。どれも警告を出しますが、失敗にはしません。</li>
+</ul>
+
+<h2 id="geodata-attr"><code>pjsvg:geodata</code>（属性）</h2>
+<pre><code>&lt;g pjsvg:projection="plain" pjsvg:geodata="town"&gt;
+  &lt;pjsvg:match property="kind" value="road" class="road"/&gt;
+&lt;/g&gt;</code></pre>
+<p><code>g</code> 要素に書きます。この <code>id</code> のデータを描きます。データは文書のそれより前で定義し、<code>g</code> には現在の投影が必要です。<code>g</code> の <code>pjsvg:interpolate</code> と <code>pjsvg:eps</code> は、すべての線とリングに適用します。子の <code>pjsvg:match</code> で、描く地物とそのクラスを選びます。規則が 1 つも無ければ、点を除くすべての地物をクラスなしで描きます。</p>
+
+<h2 id="match"><code>pjsvg:match</code></h2>
+<p>規則です。<code>pjsvg:geodata</code> を持つ <code>g</code> の直接の子に書きます。規則は入れ子にできます。</p>
+<table>
+<tr><th>属性</th><th>意味</th></tr>
+<tr><td><code>property</code>、<code>value</code></td><td>地物のプロパティが値と等しい（必ず 2 つ一緒に書く）。文字列は完全一致、数値は数値として比べ（<code>4</code> と <code>4.0</code> は等しい）、<code>true</code> と <code>false</code> は真偽値と比べます。</td></tr>
+<tr><td><code>geometry</code></td><td><code>point</code>、<code>line</code>、<code>polygon</code>（Multi* の種類を含む）。</td></tr>
+<tr><td><code>class</code></td><td>加えるクラス（空白で区切って複数）。</td></tr>
+<tr><td><code>class-property</code></td><td>このプロパティの値をクラスとして加える。</td></tr>
+<tr><td><code>class-prefix</code></td><td><code>class-property</code> の値の前に付ける文字列。</td></tr>
+<tr><td><code>symbol</code></td><td>点に使う参照（例: <code>#dot</code>）。</td></tr>
+</table>
+<ul>
+<li>兄弟の規則を順に調べ、最初に一致したものを使います。規則が一致するのは、条件を満たし、さらに子の規則があればそのどれかが一致するときです。条件の無い規則は常に一致します。</li>
+<li>どの規則にも一致しない地物は描きません。</li>
+<li>点は、一致した規則の中に <code>geometry="point"</code> があるときだけ描き、<code>symbol</code> が必要です（最も内側のものを使います）。</li>
+<li>クラスは、一致した規則の外側から内側の順に集めます。</li>
+<li>名前空間の無い未知の属性や、規則の中のテキストやほかの要素は誤りです（<code>Invalid match rule</code>）。</li>
+</ul>
+
+<h2 id="generated">生成する要素</h2>
+<p>描いた要素は、<code>g</code> の最後の子として、入れ物 <code>&lt;g pjsvg:generated="geodata"&gt;</code> の中に、データの順に 1 行に 1 地物ずつ加えます。</p>
+<table>
+<tr><th>ジオメトリ</th><th>要素</th></tr>
+<tr><td>LineString、MultiLineString</td><td><code>&lt;path class="…" d="…"/&gt;</code></td></tr>
+<tr><td>Polygon、MultiPolygon</td><td><code>&lt;path class="…" fill-rule="evenodd" d="…"/&gt;</code>。リングはそれぞれ閉じる</td></tr>
+<tr><td>Point</td><td><code>&lt;use class="…" xlink:href="#symbol" x="…" y="…"/&gt;</code></td></tr>
+<tr><td>MultiPoint</td><td><code>&lt;g class="…"&gt;</code> の中に点ごとの <code>use</code></td></tr>
+<tr><td>GeometryCollection</td><td><code>&lt;g&gt;</code> の中に一致したメンバー</td></tr>
+</table>
+<p>文書をもう一度処理すると、<code>pjsvg:generated</code> を持つ子を取り除いてから描き直します。</p>
+
+<h2 id="strip-geodata"><code>--strip-geodata</code></h2>
+<p>このオプションを付けると、出力に描いた要素を残し、GeoJSON のデータと規則を残しません。<code>pjsvg:geodata</code> 要素、<code>g</code> 要素の <code>pjsvg:geodata</code> 属性、<code>pjsvg:match</code> 要素、<code>pjsvg:generated</code> 属性を取り除きます。投影とそのほかの pjsvg の属性は残ります。</p>
+</main>
+<footer class="site">
+<p>pjsvg は <a href="https://github.com/pjsvg/pjsvg/blob/main/LICENSE">MIT ライセンス</a>のフリーソフトウェアです。ソースと配布: <a href="https://github.com/pjsvg/pjsvg">github.com/pjsvg/pjsvg</a>。</p>
+</footer>
+</body>
+</html>
