@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:pjsvg="https://pjsvg.net/2021/pjsvg"
+     width="800" height="480" viewBox="0 0 800 480" pjsvg:precision="1">
+  <style>
+    .ocean { fill: #e3f2fd; stroke: #8c959f; }
+    .land { stroke: #ffffff; stroke-width: 0.5; }
+    .c1 { fill: #c8e6c9; } .c2 { fill: #fff9c4; } .c3 { fill: #ffe0b2; } .c4 { fill: #d1c4e9; }
+    .c5 { fill: #b2dfdb; } .c6 { fill: #f8bbd0; } .c7 { fill: #dcedc8; }
+    .japan { fill: #d1242f; }
+    .grid { fill: none; stroke: #8c959f; stroke-width: 0.5; stroke-dasharray: 2 2; }
+  </style>
+  <pjsvg:projection id="mercator">
+    <pjsvg:proj4 proj="merc" ellps="WGS84"/>
+    <pjsvg:scale x="0.00002" y="-0.00002"/>
+    <pjsvg:translate x="400" y="311"/>
+  </pjsvg:projection>
+  <pjsvg:geodata id="world" src="data/world.geo.json"/>
+  <rect class="ocean" width="800" height="480"/>
+  <g pjsvg:projection="mercator">
+    <g pjsvg:geodata="world">
+      <pjsvg:match property="adm0_a3" value="JPN" class="land japan"/>
+      <pjsvg:match class="land" class-property="mapcolor7" class-prefix="c">
+        <pjsvg:match property="continent" value="Africa"/>
+        <pjsvg:match property="continent" value="Asia"/>
+        <pjsvg:match property="continent" value="Europe"/>
+        <pjsvg:match property="continent" value="North America"/>
+        <pjsvg:match property="continent" value="South America"/>
+        <pjsvg:match property="continent" value="Oceania"/>
+        <pjsvg:match property="continent" value="Seven seas (open ocean)"/>
+      </pjsvg:match>
+    </g>
+  </g>
+</svg>

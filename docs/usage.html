@@ -30,7 +30,7 @@
 <li><a href="#example-basic">Example: a line and a point</a></li>
 <li><a href="#example-spline">Example: a smooth line</a></li>
 <li><a href="#example-geodata">Example: GeoJSON data</a></li>
-<li><a href="#example-world">Example: a world map</a></li>
+<li><a href="#example-world">Example: world maps</a></li>
 <li><a href="#reprocess">Editing and running again</a></li>
 </ul>
 
@@ -219,9 +219,42 @@ pjsvgp --version</code></pre>
 <figcaption><a href="examples/geodata.svg">geodata.svg</a> → <a href="examples/geodata.out.svg">geodata.out.svg</a></figcaption>
 </figure>
 
-<h2 id="example-world">Example: a world map</h2>
-<p>A world map in the Robinson projection from a GeoJSON file of country borders. <code>src</code> refers to the file, so the data are not copied into the output. The countries are coloured by the property <code>mapcolor7</code> (classes <code>c1</code> to <code>c7</code>), and Japan matches the first rule and gets its own class. The ocean is the outline of the world, drawn with <code>pjsvg:points</code>; <code>pjsvg:eps</code> adds points so that its left and right edges follow the curved meridians.</p>
-<pre data-example="examples/world.svg"><code>&lt;svg xmlns="http://www.w3.org/2000/svg" xmlns:pjsvg="https://pjsvg.net/2021/pjsvg"
+<h2 id="example-world">Example: world maps</h2>
+<p>The same GeoJSON file of country borders, drawn in four ways. Each file refers to the data with <code>src</code>, so the data are not copied into the output (each output is about 130 KB). The countries are coloured by the property <code>mapcolor7</code> (classes <code>c1</code> to <code>c7</code>), and Japan matches the first rule and gets its own class. Data: <a href="examples/data/world.geo.json">world.geo.json</a>, country borders at 1:110m from <a href="https://www.naturalearthdata.com/">Natural Earth</a> (public domain).</p>
+
+<h3 id="world-plain">Degrees, scaled and moved</h3>
+<p>No <code>pjsvg:proj4</code>: longitude and latitude are only scaled by 2 (the <code>y</code> scale is negative so that north is up) and moved to the centre of a 720 × 360 picture.</p>
+<pre data-example="examples/world-plain.svg"><code>&lt;svg xmlns="http://www.w3.org/2000/svg" xmlns:pjsvg="https://pjsvg.net/2021/pjsvg"
+     width="720" height="360" viewBox="0 0 720 360" pjsvg:precision="1"&gt;
+  &lt;style&gt;
+    .ocean { fill: #e3f2fd; stroke: #8c959f; }
+    .land { stroke: #ffffff; stroke-width: 0.5; }
+    .c1 { fill: #c8e6c9; } .c2 { fill: #fff9c4; } .c3 { fill: #ffe0b2; } .c4 { fill: #d1c4e9; }
+    .c5 { fill: #b2dfdb; } .c6 { fill: #f8bbd0; } .c7 { fill: #dcedc8; }
+    .japan { fill: #d1242f; }
+    .grid { fill: none; stroke: #8c959f; stroke-width: 0.5; stroke-dasharray: 2 2; }
+  &lt;/style&gt;
+  &lt;pjsvg:projection id="degrees"&gt;
+    &lt;pjsvg:scale x="2" y="-2"/&gt;
+    &lt;pjsvg:translate x="360" y="180"/&gt;
+  &lt;/pjsvg:projection&gt;
+  &lt;pjsvg:geodata id="world" src="data/world.geo.json"/&gt;
+  &lt;rect class="ocean" width="720" height="360"/&gt;
+  &lt;g pjsvg:projection="degrees"&gt;
+    &lt;g pjsvg:geodata="world"&gt;
+      &lt;pjsvg:match property="adm0_a3" value="JPN" class="land japan"/&gt;
+      &lt;pjsvg:match class="land" class-property="mapcolor7" class-prefix="c"/&gt;
+    &lt;/g&gt;
+  &lt;/g&gt;
+&lt;/svg&gt;</code></pre>
+<figure>
+<img src="examples/world-plain.out.svg" alt="A world map with longitude and latitude used directly as x and y">
+<figcaption><a href="examples/world-plain.svg">world-plain.svg</a> → <a href="examples/world-plain.out.svg">world-plain.out.svg</a></figcaption>
+</figure>
+
+<h3 id="world-robinson">Robinson projection</h3>
+<p>The ocean is the outline of the world, drawn with <code>pjsvg:points</code>; <code>pjsvg:eps</code> adds points so that its left and right edges follow the curved meridians.</p>
+<pre data-example="examples/world-robinson.svg"><code>&lt;svg xmlns="http://www.w3.org/2000/svg" xmlns:pjsvg="https://pjsvg.net/2021/pjsvg"
      width="800" height="410" viewBox="0 0 800 410" pjsvg:precision="1"&gt;
   &lt;style&gt;
     .ocean { fill: #e3f2fd; stroke: #8c959f; }
@@ -246,8 +279,97 @@ pjsvgp --version</code></pre>
   &lt;/g&gt;
 &lt;/svg&gt;</code></pre>
 <figure>
-<img src="examples/world.out.svg" alt="A world map in the Robinson projection, with countries in seven colours and Japan in red">
-<figcaption><a href="examples/world.svg">world.svg</a> → <a href="examples/world.out.svg">world.out.svg</a> (about 130 KB). Data: <a href="examples/data/world.geo.json">world.geo.json</a>, country borders at 1:110m from <a href="https://www.naturalearthdata.com/">Natural Earth</a> (public domain).</figcaption>
+<img src="examples/world-robinson.out.svg" alt="A world map in the Robinson projection, with countries in seven colours and Japan in red">
+<figcaption><a href="examples/world-robinson.svg">world-robinson.svg</a> → <a href="examples/world-robinson.out.svg">world-robinson.out.svg</a></figcaption>
+</figure>
+
+<h3 id="world-mercator">Mercator projection</h3>
+<p>Mercator stretches the polar regions without limit, and the South Pole cannot be shown. The rules draw only the features whose <code>continent</code> is listed, so Antarctica, which is not listed, matches no rule and is not drawn: a rule with child rules matches only if one of its children matches. The picture shows latitudes from about 80°N to 60°S.</p>
+<pre data-example="examples/world-mercator.svg"><code>&lt;svg xmlns="http://www.w3.org/2000/svg" xmlns:pjsvg="https://pjsvg.net/2021/pjsvg"
+     width="800" height="480" viewBox="0 0 800 480" pjsvg:precision="1"&gt;
+  &lt;style&gt;
+    .ocean { fill: #e3f2fd; stroke: #8c959f; }
+    .land { stroke: #ffffff; stroke-width: 0.5; }
+    .c1 { fill: #c8e6c9; } .c2 { fill: #fff9c4; } .c3 { fill: #ffe0b2; } .c4 { fill: #d1c4e9; }
+    .c5 { fill: #b2dfdb; } .c6 { fill: #f8bbd0; } .c7 { fill: #dcedc8; }
+    .japan { fill: #d1242f; }
+    .grid { fill: none; stroke: #8c959f; stroke-width: 0.5; stroke-dasharray: 2 2; }
+  &lt;/style&gt;
+  &lt;pjsvg:projection id="mercator"&gt;
+    &lt;pjsvg:proj4 proj="merc" ellps="WGS84"/&gt;
+    &lt;pjsvg:scale x="0.00002" y="-0.00002"/&gt;
+    &lt;pjsvg:translate x="400" y="311"/&gt;
+  &lt;/pjsvg:projection&gt;
+  &lt;pjsvg:geodata id="world" src="data/world.geo.json"/&gt;
+  &lt;rect class="ocean" width="800" height="480"/&gt;
+  &lt;g pjsvg:projection="mercator"&gt;
+    &lt;g pjsvg:geodata="world"&gt;
+      &lt;pjsvg:match property="adm0_a3" value="JPN" class="land japan"/&gt;
+      &lt;pjsvg:match class="land" class-property="mapcolor7" class-prefix="c"&gt;
+        &lt;pjsvg:match property="continent" value="Africa"/&gt;
+        &lt;pjsvg:match property="continent" value="Asia"/&gt;
+        &lt;pjsvg:match property="continent" value="Europe"/&gt;
+        &lt;pjsvg:match property="continent" value="North America"/&gt;
+        &lt;pjsvg:match property="continent" value="South America"/&gt;
+        &lt;pjsvg:match property="continent" value="Oceania"/&gt;
+        &lt;pjsvg:match property="continent" value="Seven seas (open ocean)"/&gt;
+      &lt;/pjsvg:match&gt;
+    &lt;/g&gt;
+  &lt;/g&gt;
+&lt;/svg&gt;</code></pre>
+<figure>
+<img src="examples/world-mercator.out.svg" alt="A world map in the Mercator projection without Antarctica">
+<figcaption><a href="examples/world-mercator.svg">world-mercator.svg</a> → <a href="examples/world-mercator.out.svg">world-mercator.out.svg</a></figcaption>
+</figure>
+
+<h3 id="world-polar">Polar stereographic projection around Japan</h3>
+<p>A polar stereographic projection from the North Pole with 140°E as the central meridian (<code>lat_0="90" lon_0="140"</code>, true scale at 60°N), showing the area around Japan. Countries outside the picture are still drawn but fall outside the <code>viewBox</code>; Antarctica is left out as in the Mercator map, because the South Pole cannot be projected. The dashed meridians are straight lines; the parallels are arcs, drawn with <code>pjsvg:eps</code>.</p>
+<pre data-example="examples/world-polar.svg"><code>&lt;svg xmlns="http://www.w3.org/2000/svg" xmlns:pjsvg="https://pjsvg.net/2021/pjsvg"
+     width="600" height="460" viewBox="0 0 600 460" pjsvg:precision="1"&gt;
+  &lt;style&gt;
+    .ocean { fill: #e3f2fd; stroke: #8c959f; }
+    .land { stroke: #ffffff; stroke-width: 0.5; }
+    .c1 { fill: #c8e6c9; } .c2 { fill: #fff9c4; } .c3 { fill: #ffe0b2; } .c4 { fill: #d1c4e9; }
+    .c5 { fill: #b2dfdb; } .c6 { fill: #f8bbd0; } .c7 { fill: #dcedc8; }
+    .japan { fill: #d1242f; }
+    .grid { fill: none; stroke: #8c959f; stroke-width: 0.5; stroke-dasharray: 2 2; }
+  &lt;/style&gt;
+  &lt;pjsvg:projection id="polar140"&gt;
+    &lt;pjsvg:proj4 proj="stere" lat_0="90" lon_0="140" lat_ts="60" ellps="WGS84"/&gt;
+    &lt;pjsvg:scale x="0.0001" y="-0.0001"/&gt;
+    &lt;pjsvg:translate x="300" y="-360"/&gt;
+  &lt;/pjsvg:projection&gt;
+  &lt;pjsvg:geodata id="world" src="data/world.geo.json"/&gt;
+  &lt;rect class="ocean" width="600" height="460"/&gt;
+  &lt;g pjsvg:projection="polar140"&gt;
+    &lt;g pjsvg:geodata="world"&gt;
+      &lt;pjsvg:match property="adm0_a3" value="JPN" class="land japan"/&gt;
+      &lt;pjsvg:match class="land" class-property="mapcolor7" class-prefix="c"&gt;
+        &lt;pjsvg:match property="continent" value="Africa"/&gt;
+        &lt;pjsvg:match property="continent" value="Asia"/&gt;
+        &lt;pjsvg:match property="continent" value="Europe"/&gt;
+        &lt;pjsvg:match property="continent" value="North America"/&gt;
+        &lt;pjsvg:match property="continent" value="South America"/&gt;
+        &lt;pjsvg:match property="continent" value="Oceania"/&gt;
+        &lt;pjsvg:match property="continent" value="Seven seas (open ocean)"/&gt;
+      &lt;/pjsvg:match&gt;
+    &lt;/g&gt;
+    &lt;path class="grid" pjsvg:points="110,10 110,60"/&gt;
+    &lt;path class="grid" pjsvg:points="120,10 120,60"/&gt;
+    &lt;path class="grid" pjsvg:points="130,10 130,60"/&gt;
+    &lt;path class="grid" pjsvg:points="140,10 140,60"/&gt;
+    &lt;path class="grid" pjsvg:points="150,10 150,60"/&gt;
+    &lt;path class="grid" pjsvg:points="160,10 160,60"/&gt;
+    &lt;path class="grid" pjsvg:points="170,10 170,60"/&gt;
+    &lt;path class="grid" pjsvg:eps="0.5" pjsvg:points="100,20 180,20"/&gt;
+    &lt;path class="grid" pjsvg:eps="0.5" pjsvg:points="100,30 180,30"/&gt;
+    &lt;path class="grid" pjsvg:eps="0.5" pjsvg:points="100,40 180,40"/&gt;
+    &lt;path class="grid" pjsvg:eps="0.5" pjsvg:points="100,50 180,50"/&gt;
+  &lt;/g&gt;
+&lt;/svg&gt;</code></pre>
+<figure>
+<img src="examples/world-polar.out.svg" alt="Japan and its neighbours in a polar stereographic projection, with dashed meridians and curved parallels">
+<figcaption><a href="examples/world-polar.svg">world-polar.svg</a> → <a href="examples/world-polar.out.svg">world-polar.out.svg</a></figcaption>
 </figure>
 
 <h2 id="reprocess">Editing and running again</h2>

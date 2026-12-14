@@ -220,8 +220,41 @@ pjsvgp --version</code></pre>
 </figure>
 
 <h2 id="example-world">例: 世界地図</h2>
-<p>国境の GeoJSON のファイルから、ロビンソン図法の世界地図を描きます。<code>src</code> でファイルを参照するので、データは出力に写されません。国はプロパティ <code>mapcolor7</code> で塗り分け（クラス <code>c1</code>〜<code>c7</code>）、日本は最初の規則に一致して専用のクラスになります。海は <code>pjsvg:points</code> で描いた世界の外形です。<code>pjsvg:eps</code> で点を加えるので、左右の端が曲がった経線に沿います。</p>
-<pre data-example="../examples/world.svg"><code>&lt;svg xmlns="http://www.w3.org/2000/svg" xmlns:pjsvg="https://pjsvg.net/2021/pjsvg"
+<p>同じ国境の GeoJSON のファイルを 4 通りに描きます。どのファイルも <code>src</code> でデータを参照するので、データは出力に写されません（出力はそれぞれ約 130 KB）。国はプロパティ <code>mapcolor7</code> で塗り分け（クラス <code>c1</code>〜<code>c7</code>）、日本は最初の規則に一致して専用のクラスになります。データ: <a href="../examples/data/world.geo.json">world.geo.json</a>（<a href="https://www.naturalearthdata.com/">Natural Earth</a> の 1:110m の国境。public domain）。</p>
+
+<h3 id="world-plain">度を拡大・移動しただけの図</h3>
+<p><code>pjsvg:proj4</code> を使わず、経度と緯度を 2 倍し（北が上になるよう <code>y</code> の倍率は負）、720 × 360 の図の中央に移動しただけです。</p>
+<pre data-example="../examples/world-plain.svg"><code>&lt;svg xmlns="http://www.w3.org/2000/svg" xmlns:pjsvg="https://pjsvg.net/2021/pjsvg"
+     width="720" height="360" viewBox="0 0 720 360" pjsvg:precision="1"&gt;
+  &lt;style&gt;
+    .ocean { fill: #e3f2fd; stroke: #8c959f; }
+    .land { stroke: #ffffff; stroke-width: 0.5; }
+    .c1 { fill: #c8e6c9; } .c2 { fill: #fff9c4; } .c3 { fill: #ffe0b2; } .c4 { fill: #d1c4e9; }
+    .c5 { fill: #b2dfdb; } .c6 { fill: #f8bbd0; } .c7 { fill: #dcedc8; }
+    .japan { fill: #d1242f; }
+    .grid { fill: none; stroke: #8c959f; stroke-width: 0.5; stroke-dasharray: 2 2; }
+  &lt;/style&gt;
+  &lt;pjsvg:projection id="degrees"&gt;
+    &lt;pjsvg:scale x="2" y="-2"/&gt;
+    &lt;pjsvg:translate x="360" y="180"/&gt;
+  &lt;/pjsvg:projection&gt;
+  &lt;pjsvg:geodata id="world" src="data/world.geo.json"/&gt;
+  &lt;rect class="ocean" width="720" height="360"/&gt;
+  &lt;g pjsvg:projection="degrees"&gt;
+    &lt;g pjsvg:geodata="world"&gt;
+      &lt;pjsvg:match property="adm0_a3" value="JPN" class="land japan"/&gt;
+      &lt;pjsvg:match class="land" class-property="mapcolor7" class-prefix="c"/&gt;
+    &lt;/g&gt;
+  &lt;/g&gt;
+&lt;/svg&gt;</code></pre>
+<figure>
+<img src="../examples/world-plain.out.svg" alt="経度と緯度をそのまま x と y にした世界地図">
+<figcaption><a href="../examples/world-plain.svg">world-plain.svg</a> → <a href="../examples/world-plain.out.svg">world-plain.out.svg</a></figcaption>
+</figure>
+
+<h3 id="world-robinson">ロビンソン図法</h3>
+<p>海は <code>pjsvg:points</code> で描いた世界の外形です。<code>pjsvg:eps</code> で点を加えるので、左右の端が曲がった経線に沿います。</p>
+<pre data-example="../examples/world-robinson.svg"><code>&lt;svg xmlns="http://www.w3.org/2000/svg" xmlns:pjsvg="https://pjsvg.net/2021/pjsvg"
      width="800" height="410" viewBox="0 0 800 410" pjsvg:precision="1"&gt;
   &lt;style&gt;
     .ocean { fill: #e3f2fd; stroke: #8c959f; }
@@ -246,8 +279,97 @@ pjsvgp --version</code></pre>
   &lt;/g&gt;
 &lt;/svg&gt;</code></pre>
 <figure>
-<img src="../examples/world.out.svg" alt="ロビンソン図法の世界地図。国を 7 色で塗り分け、日本は赤">
-<figcaption><a href="../examples/world.svg">world.svg</a> → <a href="../examples/world.out.svg">world.out.svg</a>（約 130 KB）。データ: <a href="../examples/data/world.geo.json">world.geo.json</a>（<a href="https://www.naturalearthdata.com/">Natural Earth</a> の 1:110m の国境。public domain）。</figcaption>
+<img src="../examples/world-robinson.out.svg" alt="ロビンソン図法の世界地図。国を 7 色で塗り分け、日本は赤">
+<figcaption><a href="../examples/world-robinson.svg">world-robinson.svg</a> → <a href="../examples/world-robinson.out.svg">world-robinson.out.svg</a></figcaption>
+</figure>
+
+<h3 id="world-mercator">メルカトル図法</h3>
+<p>メルカトル図法は極に近いほど限りなく引き伸ばし、南極点は描けません。規則では <code>continent</code> を並べた地物だけを描くので、並べていない南極はどの規則にも一致せず、描かれません（子の規則を持つ規則は、子のどれかが一致するときだけ一致します）。図は北緯約 80 度から南緯約 60 度までです。</p>
+<pre data-example="../examples/world-mercator.svg"><code>&lt;svg xmlns="http://www.w3.org/2000/svg" xmlns:pjsvg="https://pjsvg.net/2021/pjsvg"
+     width="800" height="480" viewBox="0 0 800 480" pjsvg:precision="1"&gt;
+  &lt;style&gt;
+    .ocean { fill: #e3f2fd; stroke: #8c959f; }
+    .land { stroke: #ffffff; stroke-width: 0.5; }
+    .c1 { fill: #c8e6c9; } .c2 { fill: #fff9c4; } .c3 { fill: #ffe0b2; } .c4 { fill: #d1c4e9; }
+    .c5 { fill: #b2dfdb; } .c6 { fill: #f8bbd0; } .c7 { fill: #dcedc8; }
+    .japan { fill: #d1242f; }
+    .grid { fill: none; stroke: #8c959f; stroke-width: 0.5; stroke-dasharray: 2 2; }
+  &lt;/style&gt;
+  &lt;pjsvg:projection id="mercator"&gt;
+    &lt;pjsvg:proj4 proj="merc" ellps="WGS84"/&gt;
+    &lt;pjsvg:scale x="0.00002" y="-0.00002"/&gt;
+    &lt;pjsvg:translate x="400" y="311"/&gt;
+  &lt;/pjsvg:projection&gt;
+  &lt;pjsvg:geodata id="world" src="data/world.geo.json"/&gt;
+  &lt;rect class="ocean" width="800" height="480"/&gt;
+  &lt;g pjsvg:projection="mercator"&gt;
+    &lt;g pjsvg:geodata="world"&gt;
+      &lt;pjsvg:match property="adm0_a3" value="JPN" class="land japan"/&gt;
+      &lt;pjsvg:match class="land" class-property="mapcolor7" class-prefix="c"&gt;
+        &lt;pjsvg:match property="continent" value="Africa"/&gt;
+        &lt;pjsvg:match property="continent" value="Asia"/&gt;
+        &lt;pjsvg:match property="continent" value="Europe"/&gt;
+        &lt;pjsvg:match property="continent" value="North America"/&gt;
+        &lt;pjsvg:match property="continent" value="South America"/&gt;
+        &lt;pjsvg:match property="continent" value="Oceania"/&gt;
+        &lt;pjsvg:match property="continent" value="Seven seas (open ocean)"/&gt;
+      &lt;/pjsvg:match&gt;
+    &lt;/g&gt;
+  &lt;/g&gt;
+&lt;/svg&gt;</code></pre>
+<figure>
+<img src="../examples/world-mercator.out.svg" alt="南極を除いたメルカトル図法の世界地図">
+<figcaption><a href="../examples/world-mercator.svg">world-mercator.svg</a> → <a href="../examples/world-mercator.out.svg">world-mercator.out.svg</a></figcaption>
+</figure>
+
+<h3 id="world-polar">東経 140 度を中心線としたポーラーステレオ図法</h3>
+<p>北極を中心とし、東経 140 度を中心の経線とするポーラーステレオ図法（<code>lat_0="90" lon_0="140"</code>。北緯 60 度で正しい縮尺）で、日本の周辺を描きます。図の外の国も描きますが、<code>viewBox</code> の外に出ます。南極点は投影できないので、メルカトル図法と同じく南極を除いています。破線の経線は直線、緯線は円弧で、<code>pjsvg:eps</code> で描いています。</p>
+<pre data-example="../examples/world-polar.svg"><code>&lt;svg xmlns="http://www.w3.org/2000/svg" xmlns:pjsvg="https://pjsvg.net/2021/pjsvg"
+     width="600" height="460" viewBox="0 0 600 460" pjsvg:precision="1"&gt;
+  &lt;style&gt;
+    .ocean { fill: #e3f2fd; stroke: #8c959f; }
+    .land { stroke: #ffffff; stroke-width: 0.5; }
+    .c1 { fill: #c8e6c9; } .c2 { fill: #fff9c4; } .c3 { fill: #ffe0b2; } .c4 { fill: #d1c4e9; }
+    .c5 { fill: #b2dfdb; } .c6 { fill: #f8bbd0; } .c7 { fill: #dcedc8; }
+    .japan { fill: #d1242f; }
+    .grid { fill: none; stroke: #8c959f; stroke-width: 0.5; stroke-dasharray: 2 2; }
+  &lt;/style&gt;
+  &lt;pjsvg:projection id="polar140"&gt;
+    &lt;pjsvg:proj4 proj="stere" lat_0="90" lon_0="140" lat_ts="60" ellps="WGS84"/&gt;
+    &lt;pjsvg:scale x="0.0001" y="-0.0001"/&gt;
+    &lt;pjsvg:translate x="300" y="-360"/&gt;
+  &lt;/pjsvg:projection&gt;
+  &lt;pjsvg:geodata id="world" src="data/world.geo.json"/&gt;
+  &lt;rect class="ocean" width="600" height="460"/&gt;
+  &lt;g pjsvg:projection="polar140"&gt;
+    &lt;g pjsvg:geodata="world"&gt;
+      &lt;pjsvg:match property="adm0_a3" value="JPN" class="land japan"/&gt;
+      &lt;pjsvg:match class="land" class-property="mapcolor7" class-prefix="c"&gt;
+        &lt;pjsvg:match property="continent" value="Africa"/&gt;
+        &lt;pjsvg:match property="continent" value="Asia"/&gt;
+        &lt;pjsvg:match property="continent" value="Europe"/&gt;
+        &lt;pjsvg:match property="continent" value="North America"/&gt;
+        &lt;pjsvg:match property="continent" value="South America"/&gt;
+        &lt;pjsvg:match property="continent" value="Oceania"/&gt;
+        &lt;pjsvg:match property="continent" value="Seven seas (open ocean)"/&gt;
+      &lt;/pjsvg:match&gt;
+    &lt;/g&gt;
+    &lt;path class="grid" pjsvg:points="110,10 110,60"/&gt;
+    &lt;path class="grid" pjsvg:points="120,10 120,60"/&gt;
+    &lt;path class="grid" pjsvg:points="130,10 130,60"/&gt;
+    &lt;path class="grid" pjsvg:points="140,10 140,60"/&gt;
+    &lt;path class="grid" pjsvg:points="150,10 150,60"/&gt;
+    &lt;path class="grid" pjsvg:points="160,10 160,60"/&gt;
+    &lt;path class="grid" pjsvg:points="170,10 170,60"/&gt;
+    &lt;path class="grid" pjsvg:eps="0.5" pjsvg:points="100,20 180,20"/&gt;
+    &lt;path class="grid" pjsvg:eps="0.5" pjsvg:points="100,30 180,30"/&gt;
+    &lt;path class="grid" pjsvg:eps="0.5" pjsvg:points="100,40 180,40"/&gt;
+    &lt;path class="grid" pjsvg:eps="0.5" pjsvg:points="100,50 180,50"/&gt;
+  &lt;/g&gt;
+&lt;/svg&gt;</code></pre>
+<figure>
+<img src="../examples/world-polar.out.svg" alt="ポーラーステレオ図法の日本の周辺。破線の経線と曲がった緯線">
+<figcaption><a href="../examples/world-polar.svg">world-polar.svg</a> → <a href="../examples/world-polar.out.svg">world-polar.out.svg</a></figcaption>
 </figure>
 
 <h2 id="reprocess">編集と再処理</h2>
