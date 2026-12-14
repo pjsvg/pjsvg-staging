@@ -30,6 +30,7 @@
 <li><a href="#example-basic">例: 線と点</a></li>
 <li><a href="#example-spline">例: なめらかな線</a></li>
 <li><a href="#example-geodata">例: GeoJSON のデータ</a></li>
+<li><a href="#example-world">例: 世界地図</a></li>
 <li><a href="#reprocess">編集と再処理</a></li>
 </ul>
 
@@ -101,7 +102,7 @@ pjsvgp --version</code></pre>
   &lt;use href="#pin" pjsvg:projection="japan" pjsvg:position="139.7,35.7" x="260.113" y="153.103"/&gt;
 &lt;/svg&gt;</code></pre>
 <figure>
-<img src="../examples/basic.out.svg" width="400" height="300" alt="例の出力。青い線と赤い点">
+<img src="../examples/basic.out.svg" alt="例の出力。青い線と赤い点">
 <figcaption><a href="../examples/basic.svg">basic.svg</a> → <a href="../examples/basic.out.svg">basic.out.svg</a></figcaption>
 </figure>
 
@@ -133,7 +134,7 @@ pjsvgp --version</code></pre>
   &lt;/g&gt;
 &lt;/svg&gt;</code></pre>
 <figure>
-<img src="../examples/spline.out.svg" width="400" height="300" alt="同じ点を通る灰色の折れ線と青いなめらかな線">
+<img src="../examples/spline.out.svg" alt="同じ点を通る灰色の折れ線と青いなめらかな線">
 <figcaption><a href="../examples/spline.svg">spline.svg</a> → <a href="../examples/spline.out.svg">spline.out.svg</a></figcaption>
 </figure>
 
@@ -214,8 +215,39 @@ pjsvgp --version</code></pre>
 &lt;/g&gt;&lt;/g&gt;
 &lt;/svg&gt;</code></pre>
 <figure>
-<img src="../examples/geodata.out.svg" width="400" height="300" alt="灰色と赤の道路、青い湖、黒い点">
+<img src="../examples/geodata.out.svg" alt="灰色と赤の道路、青い湖、黒い点">
 <figcaption><a href="../examples/geodata.svg">geodata.svg</a> → <a href="../examples/geodata.out.svg">geodata.out.svg</a></figcaption>
+</figure>
+
+<h2 id="example-world">例: 世界地図</h2>
+<p>国境の GeoJSON のファイルから、ロビンソン図法の世界地図を描きます。<code>src</code> でファイルを参照するので、データは出力に写されません。国はプロパティ <code>mapcolor7</code> で塗り分け（クラス <code>c1</code>〜<code>c7</code>）、日本は最初の規則に一致して専用のクラスになります。海は <code>pjsvg:points</code> で描いた世界の外形です。<code>pjsvg:eps</code> で点を加えるので、左右の端が曲がった経線に沿います。</p>
+<pre data-example="../examples/world.svg"><code>&lt;svg xmlns="http://www.w3.org/2000/svg" xmlns:pjsvg="https://pjsvg.net/2021/pjsvg"
+     width="800" height="410" viewBox="0 0 800 410" pjsvg:precision="1"&gt;
+  &lt;style&gt;
+    .ocean { fill: #e3f2fd; stroke: #8c959f; }
+    .land { stroke: #ffffff; stroke-width: 0.5; }
+    .c1 { fill: #c8e6c9; } .c2 { fill: #fff9c4; } .c3 { fill: #ffe0b2; } .c4 { fill: #d1c4e9; }
+    .c5 { fill: #b2dfdb; } .c6 { fill: #f8bbd0; } .c7 { fill: #dcedc8; }
+    .japan { fill: #d1242f; }
+  &lt;/style&gt;
+  &lt;pjsvg:projection id="robinson"&gt;
+    &lt;pjsvg:proj4 proj="robin" ellps="WGS84"/&gt;
+    &lt;pjsvg:scale x="0.0000235" y="-0.0000235"/&gt;
+    &lt;pjsvg:translate x="400" y="205"/&gt;
+  &lt;/pjsvg:projection&gt;
+  &lt;pjsvg:geodata id="world" src="data/world.geo.json"/&gt;
+  &lt;g pjsvg:projection="robinson"&gt;
+    &lt;path class="ocean" pjsvg:eps="0.5"
+          pjsvg:points="-180,-90 -180,90 180,90 180,-90 z"/&gt;
+    &lt;g pjsvg:geodata="world"&gt;
+      &lt;pjsvg:match property="adm0_a3" value="JPN" class="land japan"/&gt;
+      &lt;pjsvg:match class="land" class-property="mapcolor7" class-prefix="c"/&gt;
+    &lt;/g&gt;
+  &lt;/g&gt;
+&lt;/svg&gt;</code></pre>
+<figure>
+<img src="../examples/world.out.svg" alt="ロビンソン図法の世界地図。国を 7 色で塗り分け、日本は赤">
+<figcaption><a href="../examples/world.svg">world.svg</a> → <a href="../examples/world.out.svg">world.out.svg</a>（約 130 KB）。データ: <a href="../examples/data/world.geo.json">world.geo.json</a>（<a href="https://www.naturalearthdata.com/">Natural Earth</a> の 1:110m の国境。public domain）。</figcaption>
 </figure>
 
 <h2 id="reprocess">編集と再処理</h2>

@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:pjsvg="https://pjsvg.net/2021/pjsvg"
+     width="800" height="410" viewBox="0 0 800 410" pjsvg:precision="1">
+  <style>
+    .ocean { fill: #e3f2fd; stroke: #8c959f; }
+    .land { stroke: #ffffff; stroke-width: 0.5; }
+    .c1 { fill: #c8e6c9; } .c2 { fill: #fff9c4; } .c3 { fill: #ffe0b2; } .c4 { fill: #d1c4e9; }
+    .c5 { fill: #b2dfdb; } .c6 { fill: #f8bbd0; } .c7 { fill: #dcedc8; }
+    .japan { fill: #d1242f; }
+  </style>
+  <pjsvg:projection id="robinson">
+    <pjsvg:proj4 proj="robin" ellps="WGS84"/>
+    <pjsvg:scale x="0.0000235" y="-0.0000235"/>
+    <pjsvg:translate x="400" y="205"/>
+  </pjsvg:projection>
+  <pjsvg:geodata id="world" src="data/world.geo.json"/>
+  <g pjsvg:projection="robinson">
+    <path class="ocean" pjsvg:eps="0.5"
+          pjsvg:points="-180,-90 -180,90 180,90 180,-90 z"/>
+    <g pjsvg:geodata="world">
+      <pjsvg:match property="adm0_a3" value="JPN" class="land japan"/>
+      <pjsvg:match class="land" class-property="mapcolor7" class-prefix="c"/>
+    </g>
+  </g>
+</svg>
