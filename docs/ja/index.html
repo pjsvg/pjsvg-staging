@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>pjsvg — 経度・緯度で描く SVG</title>
+<title>pjsvg — SVG として書く地図</title>
 <link rel="stylesheet" href="../style.css">
 <link rel="alternate" hreflang="en" href="../index.html">
 <meta name="robots" content="noindex">
@@ -22,11 +22,17 @@
 </header>
 <main>
 <h1>pjsvg</h1>
-<p class="lead">SVG を経度と緯度で描けるようにします。pjsvg は、地図の投影、経路と点、GeoJSON のデータのための要素と属性を SVG に加えます。コマンド <code>pjsvgp</code> が <a href="https://proj.org/">PROJ</a> でそれらを投影し、ふつうの SVG を書き出します。</p>
+<p class="lead">地図を SVG として書けます。座標を経度と緯度で書くと、<code>pjsvgp</code> が <a href="https://proj.org/">PROJ</a> で投影し、ファイルのそのほかの部分は書いたとおりに残します。出力はあなたの SVG のままなので、編集して何度でも <code>pjsvgp</code> にかけ直せます。</p>
+
+<ul>
+<li><strong>見た目を SVG と CSS で決められる。</strong><code>&lt;style&gt;</code>、クラス、記号、文字、手で描いた要素が、地図と同じファイルに残ります。GeoJSON の地物には、規則で選んだクラスを付けられます。</li>
+<li><strong>編集してかけ直せる。</strong>出力をもう一度 <code>pjsvgp</code> にかけると、バイト単位で同じになります。GeoJSON から作った要素は、処理のたびに作り直します。元のファイルと生成物を別々に管理する必要がありません。</li>
+<li><strong>図法の切り替えが 1 か所で済む。</strong><code>pjsvg:projection</code> の定義を変えるだけで、同じデータと見た目のまま、PROJ が扱えるどの図法の地図にもなります。</li>
+</ul>
 
 <figure>
-<img src="../examples/basic.out.svg" alt="九州から東北への線と、東京の赤い点。メルカトル図法で描いたもの">
-<figcaption><a href="usage.html#example-basic">最初の例</a>の出力。5 つの点を通る線と東京の点を度で書き、メルカトル図法で投影したもの。</figcaption>
+<img src="../examples/world-robinson.out.svg" alt="ロビンソン図法の世界地図。国を 7 色で塗り分け、日本は赤">
+<figcaption>GeoJSON のファイルからロビンソン図法で描いた世界地図。同じファイルをほかの 3 つの図法で描いたものは<a href="usage.html#example-world">例</a>にあります。</figcaption>
 </figure>
 
 <h2 id="how">しくみ</h2>
@@ -44,7 +50,7 @@
 <li><strong>PROJ による投影</strong>PROJ が扱えるすべての投影と、続けて拡大・移動・回転。<a href="reference.html#projection">リファレンス</a></li>
 <li><strong>経路と点</strong>折れ線、なめらかなスプライン、長い線を投影に沿わせる適応的な分割。<a href="reference.html#points">リファレンス</a></li>
 <li><strong>GeoJSON</strong>GeoJSON を埋め込むか参照し、規則で選んだ CSS のクラスを付けて描く。<a href="reference.html#geodata">リファレンス</a></li>
-<li><strong>何度でも処理できる</strong>出力をもう一度処理すると、バイト単位で同じ結果になる。<a href="usage.html#reprocess">使い方</a></li>
+<li><strong>静的な地図に</strong>報告書、Web ページ、印刷物の図など、手で仕上げたい地図のための道具。<a href="usage.html">使い方</a></li>
 </ul>
 
 <h2 id="install">インストール</h2>

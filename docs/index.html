@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>pjsvg — SVG with geographic coordinates</title>
+<title>pjsvg — maps you write as SVG</title>
 <link rel="stylesheet" href="style.css">
 <link rel="alternate" hreflang="ja" href="ja/index.html">
 <meta name="robots" content="noindex">
@@ -22,11 +22,17 @@
 </header>
 <main>
 <h1>pjsvg</h1>
-<p class="lead">Draw SVG in longitude and latitude. pjsvg adds a few elements and attributes to SVG for map projections, paths and points, and GeoJSON data. The command <code>pjsvgp</code> projects them with <a href="https://proj.org/">PROJ</a> and writes an ordinary SVG.</p>
+<p class="lead">Maps you write as SVG. Give coordinates in longitude and latitude, and <code>pjsvgp</code> projects them with <a href="https://proj.org/">PROJ</a>, leaving everything else in your file as it was. The output is still your SVG: edit it and run <code>pjsvgp</code> again, as often as you like.</p>
+
+<ul>
+<li><strong>Style it with SVG and CSS.</strong> Your <code>&lt;style&gt;</code>, classes, symbols, text and hand-drawn elements stay in the file, next to the map. GeoJSON features get the classes you choose by rules.</li>
+<li><strong>Edit and run again.</strong> Running <code>pjsvgp</code> on its own output gives the same bytes, and elements drawn from GeoJSON are rebuilt each time. There is no separate generated copy to keep in sync.</li>
+<li><strong>Change the projection in one place.</strong> The same data and styles become a different map when you change the <code>pjsvg:projection</code> definition, with any projection PROJ supports.</li>
+</ul>
 
 <figure>
-<img src="examples/basic.out.svg" alt="A line from Kyushu to Tohoku and a red point at Tokyo, drawn in the Mercator projection">
-<figcaption>The output of <a href="usage.html#example-basic">the first example</a>: a line through five points and a point at Tokyo, written in degrees and projected with Mercator.</figcaption>
+<img src="examples/world-robinson.out.svg" alt="A world map in the Robinson projection, with countries in seven colours and Japan in red">
+<figcaption>A world map from a GeoJSON file in the Robinson projection. The same file in three other projections is in <a href="usage.html#example-world">the examples</a>.</figcaption>
 </figure>
 
 <h2 id="how">How it works</h2>
@@ -44,7 +50,7 @@
 <li><strong>Projections by PROJ</strong>Any projection PROJ supports, followed by scale, translate and rotate. <a href="reference.html#projection">Reference</a></li>
 <li><strong>Paths and points</strong>Straight lines, smooth splines, and adaptive subdivision so long lines follow the projection. <a href="reference.html#points">Reference</a></li>
 <li><strong>GeoJSON</strong>Embed or reference GeoJSON and draw it with CSS classes chosen by rules. <a href="reference.html#geodata">Reference</a></li>
-<li><strong>Re-runnable</strong>The output can be processed again and gives the same result, byte for byte. <a href="usage.html#reprocess">Usage</a></li>
+<li><strong>Static maps</strong>Made for maps you want to finish by hand: figures for reports, web pages and print. <a href="usage.html">Usage</a></li>
 </ul>
 
 <h2 id="install">Install</h2>
