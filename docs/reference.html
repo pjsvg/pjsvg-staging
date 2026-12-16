@@ -105,7 +105,7 @@
 <p>Any other value is an error (<code>Invalid 'interpolate' expression: '…'</code>, status 2). With <code>spline(shortlines)</code>, the number of points grows with the length of the line in output units, so scale the projection to a sensible size first.</p>
 
 <h4 id="eps"><code>pjsvg:eps</code></h4>
-<p>Adaptive subdivision, so that long lines follow the curvature of the projection. If <code>pjsvg:eps</code> is greater than 0.001, each segment is divided at its midpoint in longitude and latitude, again and again, until the line is close enough to the projected curve, and points on the curve are added. A segment is divided further while it is not close enough, which means that the squared distance (<code>dx² + dy²</code>, in output units) between the projected midpoint and the middle of the projected end points is greater than <code>eps</code>; note that <code>eps</code> is compared with the squared distance. With 0.001 or less, no points are added.</p>
+<p>Adaptive subdivision, so that long lines follow the curvature of the projection. If <code>pjsvg:eps</code> is greater than 0.001, each segment is divided at its midpoint in longitude and latitude, again and again, until the line is close enough to the projected curve. The projected point at each place where a segment is divided is added; a segment that is close enough is drawn as a straight line and adds no point. A segment is divided while it is not close enough, which means that the squared distance (<code>dx² + dy²</code>, in output units) between the projected midpoint and the middle of the projected end points is greater than <code>eps</code>; note that <code>eps</code> is compared with the squared distance. With 0.001 or less, no points are added.</p>
 
 <h4 id="example-spline">Example: a smooth line</h4>
 <p>The same points with <code>pjsvg:interpolate="spline"</code> become a smooth curve made of Bézier segments (blue); the grey line is the straight version. <code>pjsvg:precision="1"</code> on the root element writes one decimal place instead of three.</p>
@@ -143,17 +143,17 @@
 <p>Antarctica in a polar stereographic projection from the South Pole, with the parallel at 65°S drawn in several ways. On this projection a parallel is a circle around the pole.</p>
 <ul>
 <li>Grey dashed line: four points 90° apart, joined by straight lines (<code>z</code> closes the path). The result is a square, not a circle.</li>
-<li>Thin blue line: a single segment from 180°W to 180°E with <code>pjsvg:eps="0.5"</code>. Both ends are projected to the same point, but the midpoints are not, so points are added until the line follows the circle; 66 points are written. Without <code>pjsvg:eps</code>, the same segment would draw nothing.</li>
+<li>Thin blue line: a single segment from 180°W to 180°E with <code>pjsvg:eps="0.5"</code>. Both ends are projected to the same point, but the midpoints are not, so points are added until the line follows the circle; 65 points are written. Without <code>pjsvg:eps</code>, the same segment would draw nothing.</li>
 <li>Coloured lines: the four 90° segments as separate paths, each with a different <code>pjsvg:eps</code>. The dots are the points written to <code>d</code>.</li>
 </ul>
 <table>
 <tr><th>Segment</th><th>Colour</th><th><code>pjsvg:eps</code></th><th>Points</th><th>Largest gap from the circle</th></tr>
-<tr><td>0° to 90°E (top right)</td><td>red</td><td>5000</td><td>3</td><td>12.6</td></tr>
-<tr><td>90°E to 180° (bottom right)</td><td>orange</td><td>100</td><td>6</td><td>3.2</td></tr>
-<tr><td>180° to 90°W (bottom left)</td><td>green</td><td>10</td><td>10</td><td>0.8</td></tr>
-<tr><td>90°W to 0° (top left)</td><td>purple</td><td>0.5</td><td>18</td><td>0.2</td></tr>
+<tr><td>0° to 90°E (top right)</td><td>red</td><td>5000</td><td>2</td><td>48.5</td></tr>
+<tr><td>90°E to 180° (bottom right)</td><td>orange</td><td>100</td><td>5</td><td>3.2</td></tr>
+<tr><td>180° to 90°W (bottom left)</td><td>green</td><td>10</td><td>9</td><td>0.8</td></tr>
+<tr><td>90°W to 0° (top left)</td><td>purple</td><td>0.5</td><td>17</td><td>0.2</td></tr>
 </table>
-<p>The gap is in output units (here, pixels). Because <code>eps</code> is compared with the squared distance, a gap of about <var>d</var> needs an <code>eps</code> of about <var>d</var>².</p>
+<p>The gap is in output units (here, pixels). The red segment is not divided at all: the squared distance at its midpoint (about 2350) is not greater than 5000, so it is drawn as a straight line between its end points. Because <code>eps</code> is compared with the squared distance, a gap of about <var>d</var> needs an <code>eps</code> of about <var>d</var>².</p>
 <pre data-example="examples/parallel.svg"><code>&lt;svg xmlns="http://www.w3.org/2000/svg" xmlns:pjsvg="https://pjsvg.net/2021/pjsvg"
      width="400" height="400" viewBox="0 0 400 400" pjsvg:precision="1"&gt;
   &lt;style&gt;
