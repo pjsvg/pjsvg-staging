@@ -1,0 +1,82 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:pjsvg="https://pjsvg.net/2021/pjsvg"
+     width="640" height="600" viewBox="0 0 640 600" pjsvg:precision="1">
+  <style>
+    .parchment { fill: #f2e4c4; }
+    .grid path { fill: none; stroke: #8b6b3d; stroke-width: 0.5; stroke-dasharray: 1 3; }
+    .land { stroke: #5a3a1a; stroke-width: 0.7; stroke-linejoin: round; }
+    .c1 { fill: #ead7a4; } .c2 { fill: #e2c98f; } .c3 { fill: #dcc28a; } .c4 { fill: #e6cf9b; }
+    .c5 { fill: #d8bb80; } .c6 { fill: #efddb0; } .c7 { fill: #e0c690; }
+    .frame { fill: none; stroke: #5a3a1a; }
+    .title { font-family: "Palatino Linotype", "Book Antiqua", Palatino, Georgia, serif;
+              font-style: italic; fill: #4a2f14; text-anchor: middle; }
+    .rose { fill: #f2e4c4; stroke: #5a3a1a; stroke-width: 0.8; }
+    .rose .dark { fill: #5a3a1a; }
+  </style>
+  <defs>
+    <clipPath id="map"><rect x="30" y="30" width="580" height="538"/></clipPath>
+    <!-- paper texture -->
+    <filter id="paper" x="0" y="0" width="100%" height="100%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.8" numOctaves="3" stitchTiles="stitch"/>
+      <feColorMatrix values="0 0 0 0 0.35  0 0 0 0 0.24  0 0 0 0 0.1  0 0 0 0.22 0"/>
+    </filter>
+    <!-- a soft shadow along the coasts -->
+    <filter id="coast" x="-5%" y="-5%" width="110%" height="110%">
+      <feMorphology in="SourceAlpha" operator="dilate" radius="2" result="wide"/>
+      <feGaussianBlur in="wide" stdDeviation="3" result="soft"/>
+      <feFlood flood-color="#9c7a45" flood-opacity="0.55"/>
+      <feComposite in2="soft" operator="in" result="shadow"/>
+      <feMerge><feMergeNode in="shadow"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+    <radialGradient id="vignette" cx="50%" cy="50%" r="70%">
+      <stop offset="60%" stop-color="#6b4a1f" stop-opacity="0"/>
+      <stop offset="100%" stop-color="#6b4a1f" stop-opacity="0.35"/>
+    </radialGradient>
+  </defs>
+  <!-- The central meridian stays at 0° so that the map wraps at 180°, where the data are split;
+       translate moves 10°E to the middle of the picture. -->
+  <pjsvg:projection id="mercator">
+    <pjsvg:proj4 proj="merc" ellps="WGS84"/>
+    <pjsvg:scale x="0.00007445" y="-0.00007445"/>
+    <pjsvg:translate x="237.12" y="875.9"/>
+  </pjsvg:projection>
+  <pjsvg:geodata id="world" src="data/world.geo.json"/>
+  <rect class="parchment" width="640" height="600"/>
+  <rect width="640" height="600" filter="url(#paper)"/>
+  <g clip-path="url(#map)" pjsvg:projection="mercator">
+    <g class="grid">
+      <path pjsvg:points="-20,30 -20,75"/>
+      <path pjsvg:points="-10,30 -10,75"/>
+      <path pjsvg:points="0,30 0,75"/>
+      <path pjsvg:points="10,30 10,75"/>
+      <path pjsvg:points="20,30 20,75"/>
+      <path pjsvg:points="30,30 30,75"/>
+      <path pjsvg:points="40,30 40,75"/>
+      <path pjsvg:points="-30,40 50,40"/>
+      <path pjsvg:points="-30,50 50,50"/>
+      <path pjsvg:points="-30,60 50,60"/>
+      <path pjsvg:points="-30,70 50,70"/>
+    </g>
+    <g filter="url(#coast)" pjsvg:geodata="world">
+      <pjsvg:match class="land" class-property="mapcolor7" class-prefix="c">
+        <pjsvg:match property="continent" value="Europe"/>
+        <pjsvg:match property="continent" value="Africa"/>
+        <pjsvg:match property="continent" value="Asia"/>
+        <pjsvg:match property="adm0_a3" value="GRL"/>
+      </pjsvg:match>
+    </g>
+  </g>
+  <rect width="640" height="600" fill="url(#vignette)"/>
+  <rect class="frame" x="12" y="12" width="616" height="576" stroke-width="3"/>
+  <rect class="frame" x="30" y="30" width="580" height="538" stroke-width="1"/>
+  <g class="title">
+    <text x="95" y="428" font-size="28" letter-spacing="5">EVROPA</text>
+    <text x="95" y="447" font-size="11" letter-spacing="1.5">Projectio Mercatoris</text>
+  </g>
+  <g class="rose" transform="translate(84 322)">
+    <circle r="26"/>
+    <path d="M 0,-34 L 6,0 L 0,34 L -6,0 z"/>
+    <path d="M -34,0 L 0,6 L 34,0 L 0,-6 z"/>
+    <path class="dark" d="M 0,-34 L 6,0 L 0,0 z M 0,34 L -6,0 L 0,0 z M 34,0 L 0,6 L 0,0 z M -34,0 L 0,-6 L 0,0 z"/>
+    <text class="title" y="-38" font-size="12" style="font-style: normal; stroke: none">N</text>
+  </g>
+</svg>

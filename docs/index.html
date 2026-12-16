@@ -14,6 +14,7 @@
 <nav>
 <a href="index.html" aria-current="page">Home</a>
 <a href="usage.html">Usage</a>
+<a href="samples.html">Samples</a>
 <a href="reference.html">Reference</a>
 <a href="2021/pjsvg.html">Namespace</a>
 <a href="https://github.com/pjsvg/pjsvg">GitHub</a>
@@ -32,7 +33,14 @@
 
 <figure>
 <img src="examples/world-robinson.out.svg" alt="A world map in the Robinson projection, with countries in seven colours and Japan in red">
-<figcaption>A world map from a GeoJSON file in the Robinson projection. The same file in three other projections is in <a href="usage.html#example-world">the examples</a>.</figcaption>
+<figcaption>A world map from a GeoJSON file in the Robinson projection. The same file in three other projections is in <a href="samples.html#world-maps">the examples</a>.</figcaption>
+</figure>
+
+<h2 id="styling">Finish it with SVG and CSS</h2>
+<p>The same country borders, drawn in the Mercator projection around Europe and finished like an old map. <code>pjsvgp</code> only writes the <code>d</code> of each country; the sepia colours (CSS classes chosen by rules), the paper texture and the shadow along the coasts (SVG filters), the vignette (a gradient), the frame, the title and the compass rose are all ordinary SVG in the same file.</p>
+<figure>
+<img src="examples/europe-antique.out.svg" alt="An old-style sepia map of Europe in the Mercator projection, with a double frame, the title EVROPA and a compass rose">
+<figcaption><a href="examples/europe-antique.svg">europe-antique.svg</a> → <a href="examples/europe-antique.out.svg">europe-antique.out.svg</a></figcaption>
 </figure>
 
 <h2 id="how">How it works</h2>
@@ -61,6 +69,7 @@
 <h2 id="next">Next steps</h2>
 <ul>
 <li><a href="usage.html">Usage</a>: installing, the command line, and worked examples.</li>
+<li><a href="samples.html">Samples</a>: complete files, such as world maps in several projections.</li>
 <li><a href="reference.html">Reference</a>: every pjsvg element and attribute.</li>
 <li><a href="2021/pjsvg.html">Namespace</a>: the namespace URI <code>https://pjsvg.net/2021/pjsvg</code>.</li>
 </ul>

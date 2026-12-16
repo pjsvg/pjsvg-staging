@@ -14,6 +14,7 @@
 <nav>
 <a href="../index.html">Home</a>
 <a href="../usage.html">Usage</a>
+<a href="../samples.html">Samples</a>
 <a href="../reference.html">Reference</a>
 <a href="pjsvg.html" aria-current="page">Namespace</a>
 <a href="https://github.com/pjsvg/pjsvg">GitHub</a>
@@ -23,8 +24,11 @@
 <main>
 <h1>The pjsvg namespace</h1>
 <p class="lead"><code>https://pjsvg.net/2021/pjsvg</code></p>
-<p>This URI is the XML namespace of pjsvg's elements and attributes. Declare it on the root element of an SVG document, usually with the prefix <code>pjsvg</code>:</p>
+<p>This URI is the XML namespace of pjsvg's elements and attributes. Declare it on the root element of an SVG document. You can choose any prefix; the descriptions and examples on this site use <code>pjsvg</code>:</p>
 <pre><code>&lt;svg xmlns="http://www.w3.org/2000/svg" xmlns:pjsvg="https://pjsvg.net/2021/pjsvg"&gt;</code></pre>
+<p>With another prefix, such as <code>geo</code>, the same names are written with that prefix:</p>
+<pre><code>&lt;svg xmlns="http://www.w3.org/2000/svg" xmlns:geo="https://pjsvg.net/2021/pjsvg"&gt;
+  &lt;path geo:projection="japan" geo:points="130,31 135,34 139.7,35.7"/&gt;</code></pre>
 <p><code>pjsvgp</code> recognises the names by this URI, not by the prefix. The documents that use it are processed by <a href="../usage.html"><code>pjsvgp</code></a>, which replaces the geographic coordinates with projected SVG coordinates. The namespace is not a schema, and the URI is not fetched.</p>
 
 <h2 id="names">Names</h2>

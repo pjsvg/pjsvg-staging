@@ -11,16 +11,18 @@
   <defs>
     <rect id="frame-uk" width="450" height="460"/>
     <rect id="frame-japan" x="450" width="450" height="460"/>
-    <rect id="frame-australia" y="460" width="900" height="460"/>
+    <rect id="frame-antarctica" y="460" width="450" height="460"/>
+    <rect id="frame-australia" x="450" y="460" width="450" height="460"/>
     <clipPath id="panel-uk"><use href="#frame-uk"/></clipPath>
     <clipPath id="panel-japan"><use href="#frame-japan"/></clipPath>
     <clipPath id="panel-australia"><use href="#frame-australia"/></clipPath>
+    <clipPath id="panel-antarctica"><use href="#frame-antarctica"/></clipPath>
   </defs>
   <!-- North Pole, central meridian 0°: the United Kingdom and northern Europe (top left) -->
   <pjsvg:projection id="polar0">
     <pjsvg:proj4 proj="stere" lat_0="90" lon_0="0" lat_ts="60" ellps="WGS84"/>
     <pjsvg:scale x="0.00013" y="-0.00013"/>
-    <pjsvg:translate x="225" y="-183.4"/>
+    <pjsvg:translate x="225" y="-332"/>
   </pjsvg:projection>
   <!-- North Pole, central meridian 140°E: Japan (top right) -->
   <pjsvg:projection id="polar140">
@@ -28,11 +30,17 @@
     <pjsvg:scale x="0.000075" y="-0.000075"/>
     <pjsvg:translate x="675" y="-212.5"/>
   </pjsvg:projection>
-  <!-- South Pole, central meridian 135°E: Australia (bottom) -->
-  <pjsvg:projection id="south135">
-    <pjsvg:proj4 proj="stere" lat_0="-90" lon_0="135" lat_ts="-60" ellps="WGS84"/>
-    <pjsvg:scale x="0.000058" y="-0.000058"/>
-    <pjsvg:translate x="450" y="1113.4"/>
+  <!-- South Pole, central meridian 140°E: Australia (bottom right) -->
+  <pjsvg:projection id="south140">
+    <pjsvg:proj4 proj="stere" lat_0="-90" lon_0="140" lat_ts="-60" ellps="WGS84"/>
+    <pjsvg:scale x="0.00005" y="-0.00005"/>
+    <pjsvg:translate x="675" y="1055"/>
+  </pjsvg:projection>
+  <!-- South Pole, central meridian 0°: Antarctica (bottom left) -->
+  <pjsvg:projection id="south0">
+    <pjsvg:proj4 proj="stere" lat_0="-90" lon_0="0" lat_ts="-71" ellps="WGS84"/>
+    <pjsvg:scale x="0.000065" y="-0.000065"/>
+    <pjsvg:translate x="225" y="690"/>
   </pjsvg:projection>
   <pjsvg:geodata id="world" src="data/world.geo.json"/>
   <g clip-path="url(#panel-uk)">
@@ -41,23 +49,19 @@
       <g pjsvg:geodata="world">
         <pjsvg:match property="adm0_a3" value="GBR" class="land focus"/>
         <pjsvg:match class="land" class-property="mapcolor7" class-prefix="c">
-          <pjsvg:match property="continent" value="Africa"/>
-          <pjsvg:match property="continent" value="Asia"/>
           <pjsvg:match property="continent" value="Europe"/>
-          <pjsvg:match property="continent" value="North America"/>
-          <pjsvg:match property="continent" value="South America"/>
-          <pjsvg:match property="continent" value="Oceania"/>
-          <pjsvg:match property="continent" value="Seven seas (open ocean)"/>
+          <pjsvg:match property="continent" value="Africa"/>
         </pjsvg:match>
       </g>
-      <path class="grid" pjsvg:points="-30,40 -30,80"/>
-      <path class="grid" pjsvg:points="-20,40 -20,80"/>
-      <path class="grid" pjsvg:points="-10,40 -10,80"/>
-      <path class="grid" pjsvg:points="0,40 0,80"/>
-      <path class="grid" pjsvg:points="10,40 10,80"/>
-      <path class="grid" pjsvg:points="20,40 20,80"/>
-      <path class="grid" pjsvg:points="30,40 30,80"/>
-      <path class="grid" pjsvg:points="40,40 40,80"/>
+      <path class="grid" pjsvg:points="-30,30 -30,80"/>
+      <path class="grid" pjsvg:points="-20,30 -20,80"/>
+      <path class="grid" pjsvg:points="-10,30 -10,80"/>
+      <path class="grid" pjsvg:points="0,30 0,80"/>
+      <path class="grid" pjsvg:points="10,30 10,80"/>
+      <path class="grid" pjsvg:points="20,30 20,80"/>
+      <path class="grid" pjsvg:points="30,30 30,80"/>
+      <path class="grid" pjsvg:points="40,30 40,80"/>
+      <path class="grid" pjsvg:eps="0.5" pjsvg:points="-40,40 50,40"/>
       <path class="grid" pjsvg:eps="0.5" pjsvg:points="-40,50 50,50"/>
       <path class="grid" pjsvg:eps="0.5" pjsvg:points="-40,60 50,60"/>
       <path class="grid" pjsvg:eps="0.5" pjsvg:points="-40,70 50,70"/>
@@ -69,13 +73,13 @@
       <g pjsvg:geodata="world">
         <pjsvg:match property="adm0_a3" value="JPN" class="land focus"/>
         <pjsvg:match class="land" class-property="mapcolor7" class-prefix="c">
-          <pjsvg:match property="continent" value="Africa"/>
-          <pjsvg:match property="continent" value="Asia"/>
-          <pjsvg:match property="continent" value="Europe"/>
-          <pjsvg:match property="continent" value="North America"/>
-          <pjsvg:match property="continent" value="South America"/>
-          <pjsvg:match property="continent" value="Oceania"/>
-          <pjsvg:match property="continent" value="Seven seas (open ocean)"/>
+          <pjsvg:match property="adm0_a3" value="CHN"/>
+          <pjsvg:match property="adm0_a3" value="KOR"/>
+          <pjsvg:match property="adm0_a3" value="PRK"/>
+          <pjsvg:match property="adm0_a3" value="MNG"/>
+          <pjsvg:match property="adm0_a3" value="RUS"/>
+          <pjsvg:match property="adm0_a3" value="PHL"/>
+          <pjsvg:match property="adm0_a3" value="TWN"/>
         </pjsvg:match>
       </g>
       <path class="grid" pjsvg:points="110,10 110,60"/>
@@ -93,10 +97,18 @@
   </g>
   <g clip-path="url(#panel-australia)">
     <use href="#frame-australia" class="ocean"/>
-    <g pjsvg:projection="south135">
+    <g pjsvg:projection="south140">
       <g pjsvg:geodata="world">
         <pjsvg:match property="adm0_a3" value="AUS" class="land focus"/>
-        <pjsvg:match class="land" class-property="mapcolor7" class-prefix="c"/>
+        <pjsvg:match class="land" class-property="mapcolor7" class-prefix="c">
+          <pjsvg:match property="adm0_a3" value="IDN"/>
+          <pjsvg:match property="adm0_a3" value="TLS"/>
+          <pjsvg:match property="adm0_a3" value="PNG"/>
+          <pjsvg:match property="adm0_a3" value="NZL"/>
+          <pjsvg:match property="adm0_a3" value="NCL"/>
+          <pjsvg:match property="adm0_a3" value="SLB"/>
+          <pjsvg:match property="adm0_a3" value="VUT"/>
+        </pjsvg:match>
       </g>
       <path class="grid" pjsvg:points="100,5 100,-60"/>
       <path class="grid" pjsvg:points="110,5 110,-60"/>
@@ -112,6 +124,29 @@
       <path class="grid" pjsvg:eps="0.5" pjsvg:points="90,-30 190,-30"/>
       <path class="grid" pjsvg:eps="0.5" pjsvg:points="90,-40 190,-40"/>
       <path class="grid" pjsvg:eps="0.5" pjsvg:points="90,-50 190,-50"/>
+    </g>
+  </g>
+  <g clip-path="url(#panel-antarctica)">
+    <use href="#frame-antarctica" class="ocean"/>
+    <g pjsvg:projection="south0">
+      <g pjsvg:geodata="world">
+        <pjsvg:match property="adm0_a3" value="ATA" class="land focus"/>
+      </g>
+      <path class="grid" pjsvg:points="-180,-90 -180,-50"/>
+      <path class="grid" pjsvg:points="-150,-90 -150,-50"/>
+      <path class="grid" pjsvg:points="-120,-90 -120,-50"/>
+      <path class="grid" pjsvg:points="-90,-90 -90,-50"/>
+      <path class="grid" pjsvg:points="-60,-90 -60,-50"/>
+      <path class="grid" pjsvg:points="-30,-90 -30,-50"/>
+      <path class="grid" pjsvg:points="0,-90 0,-50"/>
+      <path class="grid" pjsvg:points="30,-90 30,-50"/>
+      <path class="grid" pjsvg:points="60,-90 60,-50"/>
+      <path class="grid" pjsvg:points="90,-90 90,-50"/>
+      <path class="grid" pjsvg:points="120,-90 120,-50"/>
+      <path class="grid" pjsvg:points="150,-90 150,-50"/>
+      <path class="grid" pjsvg:eps="0.5" pjsvg:points="-180,-60 180,-60"/>
+      <path class="grid" pjsvg:eps="0.5" pjsvg:points="-180,-70 180,-70"/>
+      <path class="grid" pjsvg:eps="0.5" pjsvg:points="-180,-80 180,-80"/>
     </g>
   </g>
 </svg>

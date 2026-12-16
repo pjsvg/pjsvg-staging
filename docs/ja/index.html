@@ -14,6 +14,7 @@
 <nav>
 <a href="index.html" aria-current="page">ホーム</a>
 <a href="usage.html">使い方</a>
+<a href="samples.html">サンプル</a>
 <a href="reference.html">リファレンス</a>
 <a href="2021/pjsvg.html">名前空間</a>
 <a href="https://github.com/pjsvg/pjsvg">GitHub</a>
@@ -32,7 +33,14 @@
 
 <figure>
 <img src="../examples/world-robinson.out.svg" alt="ロビンソン図法の世界地図。国を 7 色で塗り分け、日本は赤">
-<figcaption>GeoJSON のファイルからロビンソン図法で描いた世界地図。同じファイルをほかの 3 つの図法で描いたものは<a href="usage.html#example-world">例</a>にあります。</figcaption>
+<figcaption>GeoJSON のファイルからロビンソン図法で描いた世界地図。同じファイルをほかの 3 つの図法で描いたものは<a href="samples.html#world-maps">例</a>にあります。</figcaption>
+</figure>
+
+<h2 id="styling">SVG と CSS で仕上げる</h2>
+<p>同じ国境のデータを、メルカトル図法でヨーロッパの周辺に投影し、古地図のように仕上げたものです。<code>pjsvgp</code> が書くのは各国の <code>d</code> だけです。セピアの色（規則で選んだ CSS のクラス）、紙の質感と海岸のぼかし（SVG のフィルター）、周りの暗がり（グラデーション）、枠、題字、方位記号は、どれも同じファイルの中のふつうの SVG です。</p>
+<figure>
+<img src="../examples/europe-antique.out.svg" alt="メルカトル図法で描いた、セピア調の古地図風のヨーロッパ。二重の枠、題字 EVROPA、方位記号">
+<figcaption><a href="../examples/europe-antique.svg">europe-antique.svg</a> → <a href="../examples/europe-antique.out.svg">europe-antique.out.svg</a></figcaption>
 </figure>
 
 <h2 id="how">しくみ</h2>
@@ -61,6 +69,7 @@
 <h2 id="next">次に読むもの</h2>
 <ul>
 <li><a href="usage.html">使い方</a>: インストール、コマンドライン、例。</li>
+<li><a href="samples.html">サンプル</a>: いくつかの図法の世界地図など、完成したファイル。</li>
 <li><a href="reference.html">リファレンス</a>: pjsvg のすべての要素と属性。</li>
 <li><a href="2021/pjsvg.html">名前空間</a>: 名前空間の URI <code>https://pjsvg.net/2021/pjsvg</code>。</li>
 </ul>

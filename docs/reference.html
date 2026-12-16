@@ -14,6 +14,7 @@
 <nav>
 <a href="index.html">Home</a>
 <a href="usage.html">Usage</a>
+<a href="samples.html">Samples</a>
 <a href="reference.html" aria-current="page">Reference</a>
 <a href="2021/pjsvg.html">Namespace</a>
 <a href="https://github.com/pjsvg/pjsvg">GitHub</a>
@@ -24,21 +25,22 @@
 <h1>Reference</h1>
 <p>This page describes every element and attribute of pjsvg. In the examples the prefix <code>pjsvg:</code> is bound to the namespace <code>https://pjsvg.net/2021/pjsvg</code>; any prefix works, because names are matched by the namespace URI. See <a href="2021/pjsvg.html">Namespace</a>.</p>
 <ul class="toc">
-<li><a href="#processing">How a document is processed</a></li>
+<li><a href="#processing">How a document is processed</a><ul>
+<li><a href="#projecting">Projecting objects</a></li>
+<li><a href="#interpolation">Path interpolation</a></li>
+<li><a href="#generated">Generated elements</a></li>
+<li><a href="#strip-geodata">--strip-geodata</a></li>
+</ul></li>
+<li><a href="#elements">pjsvg elements and attributes</a><ul>
 <li><a href="#projection">pjsvg:projection (element)</a></li>
-<li><a href="#proj4">pjsvg:proj4</a></li>
-<li><a href="#transform">pjsvg:scale, pjsvg:translate, pjsvg:rotate</a></li>
 <li><a href="#projection-attr">pjsvg:projection (attribute)</a></li>
 <li><a href="#position">pjsvg:position</a></li>
 <li><a href="#points">pjsvg:points</a></li>
-<li><a href="#interpolate">pjsvg:interpolate</a></li>
-<li><a href="#eps">pjsvg:eps</a></li>
 <li><a href="#precision">pjsvg:precision</a></li>
 <li><a href="#geodata">pjsvg:geodata (element)</a></li>
 <li><a href="#geodata-attr">pjsvg:geodata (attribute)</a></li>
 <li><a href="#match">pjsvg:match</a></li>
-<li><a href="#generated">Generated elements</a></li>
-<li><a href="#strip-geodata">--strip-geodata</a></li>
+</ul></li>
 </ul>
 
 <h2 id="processing">How a document is processed</h2>
@@ -49,7 +51,250 @@
 <li>Processing stops at the first error, and nothing is written to standard output.</li>
 </ul>
 
-<h2 id="projection"><code>pjsvg:projection</code> (element)</h2>
+<h3 id="projecting">Projecting objects</h3>
+<p>Paths (<code>pjsvg:points</code>) and points (<code>pjsvg:position</code>) are projected with the projection chosen by <code>pjsvg:projection</code> on the element or an ancestor. The example below shows the whole flow: a projection definition, a path and a point.</p>
+
+<h4 id="example-basic">Paths and points</h4>
+<p>A projection named <code>japan</code> uses Mercator centred on 137°E, then scales and moves the result into a 400 × 300 picture (the <code>y</code> scale is negative because SVG's <code>y</code> axis points down). The path gets its <code>d</code> from <code>pjsvg:points</code>, and the <code>use</code> element gets <code>x</code> and <code>y</code> from <code>pjsvg:position</code>.</p>
+<pre data-example="examples/basic.svg"><code>&lt;svg xmlns="http://www.w3.org/2000/svg" xmlns:pjsvg="https://pjsvg.net/2021/pjsvg"
+     width="400" height="300" viewBox="0 0 400 300"&gt;
+  &lt;pjsvg:projection id="japan"&gt;
+    &lt;pjsvg:proj4 proj="merc" lon_0="137" ellps="WGS84"/&gt;
+    &lt;pjsvg:scale x="0.0002" y="-0.0002"/&gt;
+    &lt;pjsvg:translate x="200" y="1000"/&gt;
+  &lt;/pjsvg:projection&gt;
+  &lt;g pjsvg:projection="japan" fill="none" stroke="#1f6feb" stroke-width="2"&gt;
+    &lt;path pjsvg:points="130,31 135,34 139.7,35.7 141,38 141.5,40.5"/&gt;
+  &lt;/g&gt;
+  &lt;defs&gt;&lt;circle id="pin" r="5" fill="#d1242f"/&gt;&lt;/defs&gt;
+  &lt;use href="#pin" pjsvg:projection="japan" pjsvg:position="139.7,35.7"/&gt;
+&lt;/svg&gt;</code></pre>
+<pre><code>pjsvgp basic.svg &gt; basic.out.svg</code></pre>
+<pre class="wrap" data-example="examples/basic.out.svg"><code>&lt;?xml version="1.0" encoding="UTF-8"?&gt;
+&lt;svg xmlns="http://www.w3.org/2000/svg" xmlns:pjsvg="https://pjsvg.net/2021/pjsvg" width="400" height="300" viewBox="0 0 400 300"&gt;
+  &lt;pjsvg:projection id="japan"&gt;
+    &lt;pjsvg:proj4 proj="merc" lon_0="137" ellps="WGS84"/&gt;
+    &lt;pjsvg:scale x="0.0002" y="-0.0002"/&gt;
+    &lt;pjsvg:translate x="200" y="1000"/&gt;
+  &lt;/pjsvg:projection&gt;
+  &lt;g pjsvg:projection="japan" fill="none" stroke="#1f6feb" stroke-width="2"&gt;
+    &lt;path pjsvg:points="130,31 135,34 139.7,35.7 141,38 141.5,40.5" d="M 44.153,277.851 L 155.472,199.018 260.113,153.103 289.056,89.377 300.188,17.777"/&gt;
+  &lt;/g&gt;
+  &lt;defs&gt;&lt;circle id="pin" r="5" fill="#d1242f"/&gt;&lt;/defs&gt;
+  &lt;use href="#pin" pjsvg:projection="japan" pjsvg:position="139.7,35.7" x="260.113" y="153.103"/&gt;
+&lt;/svg&gt;</code></pre>
+<figure>
+<img src="examples/basic.out.svg" alt="The output of the example: a blue line and a red point">
+<figcaption><a href="examples/basic.svg">basic.svg</a> → <a href="examples/basic.out.svg">basic.out.svg</a></figcaption>
+</figure>
+
+<h4 id="crossing-180">Paths that cross 180°E/180°W</h4>
+<p>Longitudes are written from −180° to 180°, and <code>pjsvgp</code> projects coordinates as they are, without splitting paths. A path that crosses from 180°E to 180°W (for example, from 179°E to 179°W) is projected as two points at the opposite edges of a projection centred on 0°, and the line between them runs across the whole map.</p>
+<p>When the central meridian is moved with <code>lon_0</code>, the edge moves to the meridian 180° away from it. With <code>lon_0="10"</code>, for example, a path that crosses 170°W runs across the map, even if the data are split at 180°E/180°W. GeoJSON data are usually split at 180°E/180°W, so it is safer to keep the central meridian at 0° and move the picture with <code>pjsvg:translate</code>, in projections such as Mercator where the central meridian only shifts the map.</p>
+
+<h3 id="interpolation">Path interpolation</h3>
+<p><code>pjsvg:interpolate</code> and <code>pjsvg:eps</code> decide how the points of <code>pjsvg:points</code> are joined. On a <code>g</code> with <code>pjsvg:geodata</code>, they apply in the same way to every line and ring of the data.</p>
+
+<h4 id="interpolate"><code>pjsvg:interpolate</code></h4>
+<table>
+<tr><th>Value</th><th>Result</th></tr>
+<tr><td>(none)</td><td>Straight lines between the points: <code>M x,y L x,y …</code></td></tr>
+<tr><td><code>spline</code></td><td>A smooth cubic spline through the points, written as Bézier curves: <code>M x,y C …</code>. With two points or fewer, straight lines.</td></tr>
+<tr><td><code>spline(shortlines)</code></td><td>The same spline written as short straight lines, one unit long in output coordinates. With two points or fewer, straight lines.</td></tr>
+</table>
+<p>Any other value is an error (<code>Invalid 'interpolate' expression: '…'</code>, status 2). With <code>spline(shortlines)</code>, the number of points grows with the length of the line in output units, so scale the projection to a sensible size first.</p>
+
+<h4 id="eps"><code>pjsvg:eps</code></h4>
+<p>Adaptive subdivision, so that long lines follow the curvature of the projection. If <code>pjsvg:eps</code> is greater than 0.001, each segment is divided at its midpoint in longitude and latitude, again and again, until the line is close enough to the projected curve, and points on the curve are added. A segment is divided further while it is not close enough, which means that the squared distance (<code>dx² + dy²</code>, in output units) between the projected midpoint and the middle of the projected end points is greater than <code>eps</code>; note that <code>eps</code> is compared with the squared distance. With 0.001 or less, no points are added.</p>
+
+<h4 id="example-spline">Example: a smooth line</h4>
+<p>The same points with <code>pjsvg:interpolate="spline"</code> become a smooth curve made of Bézier segments (blue); the grey line is the straight version. <code>pjsvg:precision="1"</code> on the root element writes one decimal place instead of three.</p>
+<pre data-example="examples/spline.svg"><code>&lt;svg xmlns="http://www.w3.org/2000/svg" xmlns:pjsvg="https://pjsvg.net/2021/pjsvg"
+     width="400" height="300" viewBox="0 0 400 300" pjsvg:precision="1"&gt;
+  &lt;pjsvg:projection id="japan"&gt;
+    &lt;pjsvg:proj4 proj="merc" lon_0="137" ellps="WGS84"/&gt;
+    &lt;pjsvg:scale x="0.0002" y="-0.0002"/&gt;
+    &lt;pjsvg:translate x="200" y="1000"/&gt;
+  &lt;/pjsvg:projection&gt;
+  &lt;g pjsvg:projection="japan" fill="none" stroke-width="2"&gt;
+    &lt;path stroke="#8c959f" pjsvg:points="130,31 135,34 139.7,35.7 141,38 141.5,40.5"/&gt;
+    &lt;path stroke="#1f6feb" pjsvg:points="130,31 135,34 139.7,35.7 141,38 141.5,40.5"
+          pjsvg:interpolate="spline"/&gt;
+  &lt;/g&gt;
+&lt;/svg&gt;</code></pre>
+<pre class="wrap" data-example="examples/spline.out.svg"><code>&lt;?xml version="1.0" encoding="UTF-8"?&gt;
+&lt;svg xmlns="http://www.w3.org/2000/svg" xmlns:pjsvg="https://pjsvg.net/2021/pjsvg" width="400" height="300" viewBox="0 0 400 300" pjsvg:precision="1"&gt;
+  &lt;pjsvg:projection id="japan"&gt;
+    &lt;pjsvg:proj4 proj="merc" lon_0="137" ellps="WGS84"/&gt;
+    &lt;pjsvg:scale x="0.0002" y="-0.0002"/&gt;
+    &lt;pjsvg:translate x="200" y="1000"/&gt;
+  &lt;/pjsvg:projection&gt;
+  &lt;g pjsvg:projection="japan" fill="none" stroke-width="2"&gt;
+    &lt;path stroke="#8c959f" pjsvg:points="130,31 135,34 139.7,35.7 141,38 141.5,40.5" d="M 44.2,277.9 L 155.5,199.0 260.1,153.1 289.1,89.4 300.2,17.8"/&gt;
+    &lt;path stroke="#1f6feb" pjsvg:points="130,31 135,34 139.7,35.7 141,38 141.5,40.5" pjsvg:interpolate="spline" d="M 44.2,277.9 C 76.6,251.2 120.1,216.7 155.5,199.0 190.8,181.3 239.7,168.0 260.1,153.1 280.6,138.2 286.0,110.7 289.1,89.4 292.1,68.0 296.7,39.3 300.2,17.8"/&gt;
+  &lt;/g&gt;
+&lt;/svg&gt;</code></pre>
+<figure>
+<img src="examples/spline.out.svg" alt="A grey polyline and a blue smooth curve through the same points">
+<figcaption><a href="examples/spline.svg">spline.svg</a> → <a href="examples/spline.out.svg">spline.out.svg</a></figcaption>
+</figure>
+
+<h4 id="example-parallel">Example: projecting a parallel</h4>
+<p>Antarctica in a polar stereographic projection from the South Pole, with the parallel at 65°S drawn in several ways. On this projection a parallel is a circle around the pole.</p>
+<ul>
+<li>Grey dashed line: four points 90° apart, joined by straight lines (<code>z</code> closes the path). The result is a square, not a circle.</li>
+<li>Thin blue line: a single segment from 180°W to 180°E with <code>pjsvg:eps="0.5"</code>. Both ends are projected to the same point, but the midpoints are not, so points are added until the line follows the circle; 66 points are written. Without <code>pjsvg:eps</code>, the same segment would draw nothing.</li>
+<li>Coloured lines: the four 90° segments as separate paths, each with a different <code>pjsvg:eps</code>. The dots are the points written to <code>d</code>.</li>
+</ul>
+<table>
+<tr><th>Segment</th><th>Colour</th><th><code>pjsvg:eps</code></th><th>Points</th><th>Largest gap from the circle</th></tr>
+<tr><td>0° to 90°E (top right)</td><td>red</td><td>5000</td><td>3</td><td>12.6</td></tr>
+<tr><td>90°E to 180° (bottom right)</td><td>orange</td><td>100</td><td>6</td><td>3.2</td></tr>
+<tr><td>180° to 90°W (bottom left)</td><td>green</td><td>10</td><td>10</td><td>0.8</td></tr>
+<tr><td>90°W to 0° (top left)</td><td>purple</td><td>0.5</td><td>18</td><td>0.2</td></tr>
+</table>
+<p>The gap is in output units (here, pixels). Because <code>eps</code> is compared with the squared distance, a gap of about <var>d</var> needs an <code>eps</code> of about <var>d</var>².</p>
+<pre data-example="examples/parallel.svg"><code>&lt;svg xmlns="http://www.w3.org/2000/svg" xmlns:pjsvg="https://pjsvg.net/2021/pjsvg"
+     width="400" height="400" viewBox="0 0 400 400" pjsvg:precision="1"&gt;
+  &lt;style&gt;
+    .land { fill: #eef2f5; stroke: #8c959f; stroke-width: 0.5; }
+    .line { fill: none; stroke-width: 2; }
+    .straight { stroke: #8c959f; stroke-dasharray: 4 3; }
+    .circle { stroke: #1f6feb; stroke-width: 0.75; }
+    .q1 { stroke: #d1242f; } .q2 { stroke: #e16f24; } .q3 { stroke: #1a7f37; } .q4 { stroke: #8250df; }
+    .q1, .q2, .q3, .q4 { marker-start: url(#vertex); marker-mid: url(#vertex); marker-end: url(#vertex); }
+  &lt;/style&gt;
+  &lt;defs&gt;
+    &lt;marker id="vertex" viewBox="-3 -3 6 6" markerWidth="6" markerHeight="6" markerUnits="userSpaceOnUse"&gt;
+      &lt;circle r="2.5" fill="#1f2328"/&gt;
+    &lt;/marker&gt;
+  &lt;/defs&gt;
+  &lt;pjsvg:projection id="south"&gt;
+    &lt;pjsvg:proj4 proj="stere" lat_0="-90" lon_0="0" lat_ts="-71" ellps="WGS84"/&gt;
+    &lt;pjsvg:scale x="0.00006" y="-0.00006"/&gt;
+    &lt;pjsvg:translate x="200" y="200"/&gt;
+  &lt;/pjsvg:projection&gt;
+  &lt;pjsvg:geodata id="world" src="data/world.geo.json"/&gt;
+  &lt;g pjsvg:projection="south"&gt;
+    &lt;g pjsvg:geodata="world"&gt;
+      &lt;pjsvg:match property="adm0_a3" value="ATA" class="land"/&gt;
+    &lt;/g&gt;
+    &lt;!-- 65°S: four points joined by straight lines --&gt;
+    &lt;path class="line straight" pjsvg:points="0,-65 90,-65 180,-65 -90,-65 z"/&gt;
+    &lt;!-- one segment from 180°W to 180°E, subdivided by eps --&gt;
+    &lt;path class="line circle" pjsvg:eps="0.5" pjsvg:points="-180,-65 180,-65"/&gt;
+    &lt;!-- the four 90° segments, each with a different eps --&gt;
+    &lt;path class="line q1" pjsvg:eps="5000" pjsvg:points="0,-65 90,-65"/&gt;
+    &lt;path class="line q2" pjsvg:eps="100" pjsvg:points="90,-65 180,-65"/&gt;
+    &lt;path class="line q3" pjsvg:eps="10" pjsvg:points="-180,-65 -90,-65"/&gt;
+    &lt;path class="line q4" pjsvg:eps="0.5" pjsvg:points="-90,-65 0,-65"/&gt;
+  &lt;/g&gt;
+&lt;/svg&gt;</code></pre>
+<figure>
+<img src="examples/parallel.out.svg" alt="A polar stereographic map of Antarctica with the parallel at 65°S drawn as a grey square, a thin blue circle, and four coloured quarter circles with more and more points">
+<figcaption><a href="examples/parallel.svg">parallel.svg</a> → <a href="examples/parallel.out.svg">parallel.out.svg</a></figcaption>
+</figure>
+
+<h3 id="generated">Generated elements</h3>
+<p>The drawn elements are added as the last child of the <code>g</code>, in a container <code>&lt;g pjsvg:generated="geodata"&gt;</code>, one feature per line, in the order of the data:</p>
+<table>
+<tr><th>Geometry</th><th>Element</th></tr>
+<tr><td>LineString, MultiLineString</td><td><code>&lt;path class="…" d="…"/&gt;</code></td></tr>
+<tr><td>Polygon, MultiPolygon</td><td><code>&lt;path class="…" fill-rule="evenodd" d="…"/&gt;</code>, each ring closed</td></tr>
+<tr><td>Point</td><td><code>&lt;use class="…" xlink:href="#symbol" x="…" y="…"/&gt;</code></td></tr>
+<tr><td>MultiPoint</td><td><code>&lt;g class="…"&gt;</code> with one <code>use</code> per point</td></tr>
+<tr><td>GeometryCollection</td><td><code>&lt;g&gt;</code> with the members that match</td></tr>
+</table>
+<p>When the document is processed again, existing children with <code>pjsvg:generated</code> are removed and drawn again.</p>
+
+<h4 id="example-geodata">Example: GeoJSON data</h4>
+<p><code>pjsvg:geodata</code> holds a GeoJSON FeatureCollection. The <code>g</code> element that refers to it draws the features chosen by its <code>pjsvg:match</code> rules: roads get the class <code>road</code>, and the road with <code>rank</code> 1 also gets <code>major</code>; the lake gets <code>lake</code>; the point is drawn with the symbol <code>#dot</code>. This example uses a projection without PROJ: degrees are only scaled and moved.</p>
+<pre data-example="examples/geodata.svg"><code>&lt;svg xmlns="http://www.w3.org/2000/svg" xmlns:pjsvg="https://pjsvg.net/2021/pjsvg"
+     width="400" height="300" viewBox="0 0 400 300"&gt;
+  &lt;style&gt;
+    .road { fill: none; stroke: #8c959f; stroke-width: 2; }
+    .road.major { stroke: #d1242f; stroke-width: 3; }
+    .lake { fill: #a5d6ff; stroke: #1f6feb; }
+  &lt;/style&gt;
+  &lt;defs&gt;&lt;circle id="dot" r="4" fill="#1f2328"/&gt;&lt;/defs&gt;
+  &lt;pjsvg:projection id="plain"&gt;
+    &lt;pjsvg:scale x="40" y="-40"/&gt;
+    &lt;pjsvg:translate x="-5240" y="1480"/&gt;
+  &lt;/pjsvg:projection&gt;
+  &lt;pjsvg:geodata id="town"&gt;&lt;![CDATA[
+{"type": "FeatureCollection", "features": [
+  {"type": "Feature", "properties": {"kind": "road", "rank": 1},
+   "geometry": {"type": "LineString", "coordinates": [[131.5, 34], [134, 33.5], [140, 35]]}},
+  {"type": "Feature", "properties": {"kind": "road", "rank": 2},
+   "geometry": {"type": "LineString", "coordinates": [[134, 33.5], [135, 31.5]]}},
+  {"type": "Feature", "properties": {"kind": "lake"},
+   "geometry": {"type": "Polygon", "coordinates":
+     [[[136, 32], [138, 32], [138.5, 33], [136.5, 33.2], [136, 32]]]}},
+  {"type": "Feature", "properties": {"name": "A"},
+   "geometry": {"type": "Point", "coordinates": [134, 33.5]}}
+]}
+]]&gt;&lt;/pjsvg:geodata&gt;
+  &lt;g pjsvg:projection="plain" pjsvg:geodata="town"&gt;
+    &lt;pjsvg:match property="kind" value="road" class="road"&gt;
+      &lt;pjsvg:match property="rank" value="1" class="major"/&gt;
+      &lt;pjsvg:match/&gt;
+    &lt;/pjsvg:match&gt;
+    &lt;pjsvg:match property="kind" value="lake" class="lake"/&gt;
+    &lt;pjsvg:match geometry="point" symbol="#dot"/&gt;
+  &lt;/g&gt;
+&lt;/svg&gt;</code></pre>
+<p>The drawn elements are added at the end of the <code>g</code>, inside <code>&lt;g pjsvg:generated="geodata"&gt;</code>:</p>
+<pre class="wrap" data-example="examples/geodata.out.svg"><code>&lt;?xml version="1.0" encoding="UTF-8"?&gt;
+&lt;svg xmlns="http://www.w3.org/2000/svg" xmlns:pjsvg="https://pjsvg.net/2021/pjsvg" width="400" height="300" viewBox="0 0 400 300"&gt;
+  &lt;style&gt;
+    .road { fill: none; stroke: #8c959f; stroke-width: 2; }
+    .road.major { stroke: #d1242f; stroke-width: 3; }
+    .lake { fill: #a5d6ff; stroke: #1f6feb; }
+  &lt;/style&gt;
+  &lt;defs&gt;&lt;circle id="dot" r="4" fill="#1f2328"/&gt;&lt;/defs&gt;
+  &lt;pjsvg:projection id="plain"&gt;
+    &lt;pjsvg:scale x="40" y="-40"/&gt;
+    &lt;pjsvg:translate x="-5240" y="1480"/&gt;
+  &lt;/pjsvg:projection&gt;
+  &lt;pjsvg:geodata id="town"&gt;&lt;![CDATA[
+{"type": "FeatureCollection", "features": [
+  {"type": "Feature", "properties": {"kind": "road", "rank": 1},
+   "geometry": {"type": "LineString", "coordinates": [[131.5, 34], [134, 33.5], [140, 35]]}},
+  {"type": "Feature", "properties": {"kind": "road", "rank": 2},
+   "geometry": {"type": "LineString", "coordinates": [[134, 33.5], [135, 31.5]]}},
+  {"type": "Feature", "properties": {"kind": "lake"},
+   "geometry": {"type": "Polygon", "coordinates":
+     [[[136, 32], [138, 32], [138.5, 33], [136.5, 33.2], [136, 32]]]}},
+  {"type": "Feature", "properties": {"name": "A"},
+   "geometry": {"type": "Point", "coordinates": [134, 33.5]}}
+]}
+]]&gt;&lt;/pjsvg:geodata&gt;
+  &lt;g pjsvg:projection="plain" pjsvg:geodata="town"&gt;
+    &lt;pjsvg:match property="kind" value="road" class="road"&gt;
+      &lt;pjsvg:match property="rank" value="1" class="major"/&gt;
+      &lt;pjsvg:match/&gt;
+    &lt;/pjsvg:match&gt;
+    &lt;pjsvg:match property="kind" value="lake" class="lake"/&gt;
+    &lt;pjsvg:match geometry="point" symbol="#dot"/&gt;
+  &lt;g xmlns:xlink="http://www.w3.org/1999/xlink" pjsvg:generated="geodata"&gt;
+&lt;path class="road major" d="M 20.000,120.000 L 120.000,140.000 360.000,80.000"/&gt;
+&lt;path class="road" d="M 120.000,140.000 L 160.000,220.000"/&gt;
+&lt;path class="lake" fill-rule="evenodd" d="M 200.000,200.000 L 280.000,200.000 300.000,160.000 220.000,152.000z"/&gt;
+&lt;use xlink:href="#dot" x="120.000" y="140.000"/&gt;
+&lt;/g&gt;&lt;/g&gt;
+&lt;/svg&gt;</code></pre>
+<figure>
+<img src="examples/geodata.out.svg" alt="Two grey and red roads, a blue lake and a black point">
+<figcaption><a href="examples/geodata.svg">geodata.svg</a> → <a href="examples/geodata.out.svg">geodata.out.svg</a></figcaption>
+</figure>
+
+<h3 id="strip-geodata"><code>--strip-geodata</code></h3>
+<p>With this option, the output keeps the drawn elements but not the GeoJSON data and rules: <code>pjsvg:geodata</code> elements, the <code>pjsvg:geodata</code> attribute of <code>g</code> elements, <code>pjsvg:match</code> elements and <code>pjsvg:generated</code> attributes are removed. Projections and the other pjsvg attributes stay.</p>
+
+<h2 id="elements">pjsvg elements and attributes</h2>
+<p>Each element and attribute in the pjsvg namespace.</p>
+
+<h3 id="projection"><code>pjsvg:projection</code> (element)</h3>
 <pre><code>&lt;pjsvg:projection id="japan"&gt;
   &lt;pjsvg:proj4 proj="merc" lon_0="137" ellps="WGS84"/&gt;
   &lt;pjsvg:scale x="0.0002" y="-0.0002"/&gt;
@@ -62,14 +307,14 @@
 <li>After a definition, the defined projection also becomes the current projection for the following sibling elements that do not name one (a behaviour kept from the original pjsvg). To avoid surprises, give every element that needs a projection a <code>pjsvg:projection</code> attribute, on itself or on an ancestor.</li>
 </ul>
 
-<h3 id="proj4"><code>pjsvg:proj4</code></h3>
+<h4 id="proj4"><code>pjsvg:proj4</code></h4>
 <p>Sets the PROJ projection. Each attribute <code>name="value"</code> becomes <code>+name=value</code> in the PROJ definition, and an attribute <code>no_defs</code> becomes <code>+no_defs</code>. For example, <code>&lt;pjsvg:proj4 proj="merc" lon_0="137" ellps="WGS84"/&gt;</code> is <code>+proj=merc +lon_0=137 +ellps=WGS84</code>. See the <a href="https://proj.org/en/stable/operations/projections/">PROJ projections</a> for the parameters.</p>
 <ul>
 <li>At least one attribute is required. If PROJ cannot create the projection, processing fails with PROJ's message.</li>
 <li><code>pjsvg:proj4</code> replaces the whole projection, so scale, translate and rotate steps written before it are lost. Write <code>pjsvg:proj4</code> first.</li>
 </ul>
 
-<h3 id="transform"><code>pjsvg:scale</code>, <code>pjsvg:translate</code>, <code>pjsvg:rotate</code></h3>
+<h4 id="transform"><code>pjsvg:scale</code>, <code>pjsvg:translate</code>, <code>pjsvg:rotate</code></h4>
 <table>
 <tr><th>Element</th><th>Attributes (default)</th><th>Effect on a point (x, y)</th></tr>
 <tr><td><code>scale</code></td><td><code>x</code> (1), <code>y</code> (1)</td><td>(x · sx, y · sy)</td></tr>
@@ -78,11 +323,11 @@
 </table>
 <p>The steps are applied to the projected point in document order, so the order matters: <code>translate</code> then <code>scale</code> also scales the translation; <code>scale</code> then <code>translate</code> does not. A value is read as far as it is a number (<code>2px</code> is 2); a value that does not start with a number is an error.</p>
 
-<h2 id="projection-attr"><code>pjsvg:projection</code> (attribute)</h2>
+<h3 id="projection-attr"><code>pjsvg:projection</code> (attribute)</h3>
 <pre><code>&lt;g pjsvg:projection="japan"&gt; … &lt;/g&gt;</code></pre>
 <p>On any SVG element: use the projection with this <code>id</code> for the element and its descendants. The previous projection is restored after the element. Referring to an <code>id</code> that has not been defined earlier in the document is an error (status 1; the reason is shown with <code>-d</code>).</p>
 
-<h2 id="position"><code>pjsvg:position</code></h2>
+<h3 id="position"><code>pjsvg:position</code></h3>
 <pre><code>&lt;use href="#pin" pjsvg:projection="japan" pjsvg:position="139.7,35.7"/&gt;</code></pre>
 <p>On any SVG element: project the point <code>longitude,latitude</code> (or <code>longitude latitude</code>) and write the result to the element's <code>x</code> and <code>y</code> attributes, replacing any existing values. Use an element that is positioned by <code>x</code> and <code>y</code>, such as <code>use</code>, <code>text</code>, <code>image</code> or <code>rect</code>.</p>
 <ul>
@@ -90,7 +335,7 @@
 <li>A value that cannot be read as two numbers is an error: <code>Bad position syntax: '…'</code>, status 2.</li>
 </ul>
 
-<h2 id="points"><code>pjsvg:points</code></h2>
+<h3 id="points"><code>pjsvg:points</code></h3>
 <pre><code>&lt;path pjsvg:points="130,31 135,34 139.7,35.7 z"/&gt;</code></pre>
 <p>On a <code>path</code>: the points as <code>longitude,latitude</code> pairs separated by spaces. A final <code>z</code> (or <code>Z</code>) closes the path. The result is written to <code>d</code> (replacing any existing value) as <code>M x,y L x,y …</code>; <code>pjsvg:points</code> stays in the output.</p>
 <ul>
@@ -99,23 +344,11 @@
 <li>A path with <code>pjsvg:points</code> needs a current projection; without one, processing fails (status 1).</li>
 </ul>
 
-<h3 id="interpolate"><code>pjsvg:interpolate</code></h3>
-<table>
-<tr><th>Value</th><th>Result</th></tr>
-<tr><td>(none)</td><td>Straight lines between the points: <code>M x,y L x,y …</code></td></tr>
-<tr><td><code>spline</code></td><td>A smooth cubic spline through the points, written as Bézier curves: <code>M x,y C …</code>. With two points or fewer, straight lines.</td></tr>
-<tr><td><code>spline(shortlines)</code></td><td>The same spline written as short straight lines, one unit long in output coordinates. With two points or fewer, straight lines.</td></tr>
-</table>
-<p>Any other value is an error (<code>Invalid 'interpolate' expression: '…'</code>, status 2). With <code>spline(shortlines)</code>, the number of points grows with the length of the line in output units, so scale the projection to a sensible size first.</p>
-
-<h3 id="eps"><code>pjsvg:eps</code></h3>
-<p>Adaptive subdivision, so that long lines follow the curvature of the projection. If <code>pjsvg:eps</code> is greater than 0.001, a point is added at the middle of each segment (the midpoint in longitude and latitude, projected). Where that point is far from the straight line, the two halves are divided again in the same way. "Far" means that the squared distance (<code>dx² + dy²</code>, in output units) between the projected midpoint and the middle of the projected end points is greater than <code>eps</code>; note that <code>eps</code> is compared with the squared distance. With 0.001 or less, no points are added.</p>
-
 <h3 id="precision"><code>pjsvg:precision</code></h3>
 <pre><code>&lt;svg xmlns="http://www.w3.org/2000/svg" xmlns:pjsvg="https://pjsvg.net/2021/pjsvg" pjsvg:precision="1"&gt;</code></pre>
 <p>On the root element only: the number of decimal places in all output coordinates, an integer from 0 to 12. The default is 3. An invalid value is an error (<code>Invalid precision: '…'</code>, status 1). It does not change <code>pjsvg:eps</code> or the step of <code>spline(shortlines)</code>.</p>
 
-<h2 id="geodata"><code>pjsvg:geodata</code> (element)</h2>
+<h3 id="geodata"><code>pjsvg:geodata</code> (element)</h3>
 <pre><code>&lt;pjsvg:geodata id="town"&gt;&lt;![CDATA[
 {"type": "FeatureCollection", "features": [ … ]}
 ]]&gt;&lt;/pjsvg:geodata&gt;
@@ -130,13 +363,13 @@
 <li>Line strings with fewer than two positions and polygons with rings of fewer than four positions are skipped, and rings that are not closed are closed. Each case prints a warning but does not fail.</li>
 </ul>
 
-<h2 id="geodata-attr"><code>pjsvg:geodata</code> (attribute)</h2>
+<h3 id="geodata-attr"><code>pjsvg:geodata</code> (attribute)</h3>
 <pre><code>&lt;g pjsvg:projection="plain" pjsvg:geodata="town"&gt;
   &lt;pjsvg:match property="kind" value="road" class="road"/&gt;
 &lt;/g&gt;</code></pre>
 <p>On a <code>g</code> element: draw the data with this <code>id</code>. The data must be defined earlier in the document, and the <code>g</code> must have a current projection. <code>pjsvg:interpolate</code> and <code>pjsvg:eps</code> on the <code>g</code> apply to every line and ring. The <code>pjsvg:match</code> children choose the features and their classes; without any rule, all features except points are drawn without a class.</p>
 
-<h2 id="match"><code>pjsvg:match</code></h2>
+<h3 id="match"><code>pjsvg:match</code></h3>
 <p>A rule, as a direct child of a <code>g</code> with <code>pjsvg:geodata</code>. Rules may be nested.</p>
 <table>
 <tr><th>Attribute</th><th>Meaning</th></tr>
@@ -154,21 +387,6 @@
 <li>Classes are collected from the outermost matching rule to the innermost.</li>
 <li>Unknown attributes without a namespace, or text and other elements inside a rule, are errors (<code>Invalid match rule</code>).</li>
 </ul>
-
-<h2 id="generated">Generated elements</h2>
-<p>The drawn elements are added as the last child of the <code>g</code>, in a container <code>&lt;g pjsvg:generated="geodata"&gt;</code>, one feature per line, in the order of the data:</p>
-<table>
-<tr><th>Geometry</th><th>Element</th></tr>
-<tr><td>LineString, MultiLineString</td><td><code>&lt;path class="…" d="…"/&gt;</code></td></tr>
-<tr><td>Polygon, MultiPolygon</td><td><code>&lt;path class="…" fill-rule="evenodd" d="…"/&gt;</code>, each ring closed</td></tr>
-<tr><td>Point</td><td><code>&lt;use class="…" xlink:href="#symbol" x="…" y="…"/&gt;</code></td></tr>
-<tr><td>MultiPoint</td><td><code>&lt;g class="…"&gt;</code> with one <code>use</code> per point</td></tr>
-<tr><td>GeometryCollection</td><td><code>&lt;g&gt;</code> with the members that match</td></tr>
-</table>
-<p>When the document is processed again, existing children with <code>pjsvg:generated</code> are removed and drawn again.</p>
-
-<h2 id="strip-geodata"><code>--strip-geodata</code></h2>
-<p>With this option, the output keeps the drawn elements but not the GeoJSON data and rules: <code>pjsvg:geodata</code> elements, the <code>pjsvg:geodata</code> attribute of <code>g</code> elements, <code>pjsvg:match</code> elements and <code>pjsvg:generated</code> attributes are removed. Projections and the other pjsvg attributes stay.</p>
 </main>
 <footer class="site">
 <p>pjsvg is free software under the <a href="https://github.com/pjsvg/pjsvg/blob/main/LICENSE">MIT License</a>. Source and releases: <a href="https://github.com/pjsvg/pjsvg">github.com/pjsvg/pjsvg</a>.</p>

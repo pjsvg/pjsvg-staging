@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:pjsvg="https://pjsvg.net/2021/pjsvg"
+     width="400" height="400" viewBox="0 0 400 400" pjsvg:precision="1">
+  <style>
+    .land { fill: #eef2f5; stroke: #8c959f; stroke-width: 0.5; }
+    .line { fill: none; stroke-width: 2; }
+    .straight { stroke: #8c959f; stroke-dasharray: 4 3; }
+    .circle { stroke: #1f6feb; stroke-width: 0.75; }
+    .q1 { stroke: #d1242f; } .q2 { stroke: #e16f24; } .q3 { stroke: #1a7f37; } .q4 { stroke: #8250df; }
+    .q1, .q2, .q3, .q4 { marker-start: url(#vertex); marker-mid: url(#vertex); marker-end: url(#vertex); }
+  </style>
+  <defs>
+    <marker id="vertex" viewBox="-3 -3 6 6" markerWidth="6" markerHeight="6" markerUnits="userSpaceOnUse">
+      <circle r="2.5" fill="#1f2328"/>
+    </marker>
+  </defs>
+  <pjsvg:projection id="south">
+    <pjsvg:proj4 proj="stere" lat_0="-90" lon_0="0" lat_ts="-71" ellps="WGS84"/>
+    <pjsvg:scale x="0.00006" y="-0.00006"/>
+    <pjsvg:translate x="200" y="200"/>
+  </pjsvg:projection>
+  <pjsvg:geodata id="world" src="data/world.geo.json"/>
+  <g pjsvg:projection="south">
+    <g pjsvg:geodata="world">
+      <pjsvg:match property="adm0_a3" value="ATA" class="land"/>
+    </g>
+    <!-- 65°S: four points joined by straight lines -->
+    <path class="line straight" pjsvg:points="0,-65 90,-65 180,-65 -90,-65 z"/>
+    <!-- one segment from 180°W to 180°E, subdivided by eps -->
+    <path class="line circle" pjsvg:eps="0.5" pjsvg:points="-180,-65 180,-65"/>
+    <!-- the four 90° segments, each with a different eps -->
+    <path class="line q1" pjsvg:eps="5000" pjsvg:points="0,-65 90,-65"/>
+    <path class="line q2" pjsvg:eps="100" pjsvg:points="90,-65 180,-65"/>
+    <path class="line q3" pjsvg:eps="10" pjsvg:points="-180,-65 -90,-65"/>
+    <path class="line q4" pjsvg:eps="0.5" pjsvg:points="-90,-65 0,-65"/>
+  </g>
+</svg>

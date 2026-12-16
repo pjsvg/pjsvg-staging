@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>サンプル — pjsvg</title>
+<link rel="stylesheet" href="../style.css">
+<link rel="alternate" hreflang="en" href="../samples.html">
+<meta name="robots" content="noindex">
+</head>
+<body>
+<header class="site">
+<a class="brand" href="index.html">pjsvg</a>
+<nav>
+<a href="index.html">ホーム</a>
+<a href="usage.html">使い方</a>
+<a href="samples.html" aria-current="page">サンプル</a>
+<a href="reference.html">リファレンス</a>
+<a href="2021/pjsvg.html">名前空間</a>
+<a href="https://github.com/pjsvg/pjsvg">GitHub</a>
+<a class="lang" href="../samples.html" hreflang="en" lang="en">English</a>
+</nav>
+</header>
+<main>
+<h1>サンプル</h1>
+<p class="lead">pjsvg の完成したファイルです。各サンプルから、入力と <code>pjsvgp</code> の出力にリンクしているので、手元に取って、変えて、処理してみることができます。</p>
+
+<h2 id="world-maps">世界地図</h2>
+<p>同じ国境の GeoJSON のファイルを 4 通りに描きます。どのファイルも <code>src</code> でデータを参照するので、データは出力に写されません（出力は約 100〜145 KB）。国はプロパティ <code>mapcolor7</code> で塗り分け（クラス <code>c1</code>〜<code>c7</code>）、最初の規則で、日本（ポーラーステレオ図法の例では各地図の国）に専用のクラスを付け、赤で示します。データ: <a href="../examples/data/world.geo.json">world.geo.json</a>（<a href="https://www.naturalearthdata.com/">Natural Earth</a> の 1:110m の国境。public domain）。</p>
+
+<ul>
+<li><a href="#world-plain">度を拡大・移動しただけの図</a></li>
+<li><a href="#world-robinson">ロビンソン図法</a></li>
+<li><a href="#world-mercator">メルカトル図法</a></li>
+<li><a href="#world-polar">ポーラーステレオ図法: イギリス、日本、オーストラリア、南極</a></li>
+</ul>
+
+<h3 id="world-plain">度を拡大・移動しただけの図</h3>
+<p><code>pjsvg:proj4</code> を使わず、経度と緯度を 2 倍し（北が上になるよう <code>y</code> の倍率は負）、720 × 360 の図の中央に移動しただけです。</p>
+<pre data-example="../examples/world-plain.svg"><code>&lt;svg xmlns="http://www.w3.org/2000/svg" xmlns:pjsvg="https://pjsvg.net/2021/pjsvg"
+     width="720" height="360" viewBox="0 0 720 360" pjsvg:precision="1"&gt;
+  &lt;style&gt;
+    .ocean { fill: #e3f2fd; stroke: #8c959f; }
+    .land { stroke: #ffffff; stroke-width: 0.5; }
+    .c1 { fill: #c8e6c9; } .c2 { fill: #fff9c4; } .c3 { fill: #ffe0b2; } .c4 { fill: #d1c4e9; }
+    .c5 { fill: #b2dfdb; } .c6 { fill: #f8bbd0; } .c7 { fill: #dcedc8; }
+    .japan { fill: #d1242f; }
+    .grid { fill: none; stroke: #8c959f; stroke-width: 0.5; stroke-dasharray: 2 2; }
+  &lt;/style&gt;
+  &lt;pjsvg:projection id="degrees"&gt;
+    &lt;pjsvg:scale x="2" y="-2"/&gt;
+    &lt;pjsvg:translate x="360" y="180"/&gt;
+  &lt;/pjsvg:projection&gt;
+  &lt;pjsvg:geodata id="world" src="data/world.geo.json"/&gt;
+  &lt;rect class="ocean" width="720" height="360"/&gt;
+  &lt;g pjsvg:projection="degrees"&gt;
+    &lt;g pjsvg:geodata="world"&gt;
+      &lt;pjsvg:match property="adm0_a3" value="JPN" class="land japan"/&gt;
+      &lt;pjsvg:match class="land" class-property="mapcolor7" class-prefix="c"/&gt;
+    &lt;/g&gt;
+  &lt;/g&gt;
+&lt;/svg&gt;</code></pre>
+<figure>
+<img src="../examples/world-plain.out.svg" alt="経度と緯度をそのまま x と y にした世界地図">
+<figcaption><a href="../examples/world-plain.svg">world-plain.svg</a> → <a href="../examples/world-plain.out.svg">world-plain.out.svg</a></figcaption>
+</figure>
+
+<h3 id="world-robinson">ロビンソン図法</h3>
+<p>海は <code>pjsvg:points</code> で描いた世界の外形です。<code>pjsvg:eps</code> で点を加えるので、左右の端が曲がった経線に沿います。</p>
+<pre data-example="../examples/world-robinson.svg"><code>&lt;svg xmlns="http://www.w3.org/2000/svg" xmlns:pjsvg="https://pjsvg.net/2021/pjsvg"
+     width="800" height="410" viewBox="0 0 800 410" pjsvg:precision="1"&gt;
+  &lt;style&gt;
+    .ocean { fill: #e3f2fd; stroke: #8c959f; }
+    .land { stroke: #ffffff; stroke-width: 0.5; }
+    .c1 { fill: #c8e6c9; } .c2 { fill: #fff9c4; } .c3 { fill: #ffe0b2; } .c4 { fill: #d1c4e9; }
+    .c5 { fill: #b2dfdb; } .c6 { fill: #f8bbd0; } .c7 { fill: #dcedc8; }
+    .japan { fill: #d1242f; }
+  &lt;/style&gt;
+  &lt;pjsvg:projection id="robinson"&gt;
+    &lt;pjsvg:proj4 proj="robin" ellps="WGS84"/&gt;
+    &lt;pjsvg:scale x="0.0000235" y="-0.0000235"/&gt;
+    &lt;pjsvg:translate x="400" y="205"/&gt;
+  &lt;/pjsvg:projection&gt;
+  &lt;pjsvg:geodata id="world" src="data/world.geo.json"/&gt;
+  &lt;g pjsvg:projection="robinson"&gt;
+    &lt;path class="ocean" pjsvg:eps="0.5"
+          pjsvg:points="-180,-90 -180,90 180,90 180,-90 z"/&gt;
+    &lt;g pjsvg:geodata="world"&gt;
+      &lt;pjsvg:match property="adm0_a3" value="JPN" class="land japan"/&gt;
+      &lt;pjsvg:match class="land" class-property="mapcolor7" class-prefix="c"/&gt;
+    &lt;/g&gt;
+  &lt;/g&gt;
+&lt;/svg&gt;</code></pre>
+<figure>
+<img src="../examples/world-robinson.out.svg" alt="ロビンソン図法の世界地図。国を 7 色で塗り分け、日本は赤">
+<figcaption><a href="../examples/world-robinson.svg">world-robinson.svg</a> → <a href="../examples/world-robinson.out.svg">world-robinson.out.svg</a></figcaption>
+</figure>
+
+<h3 id="world-mercator">メルカトル図法</h3>
+<p>メルカトル図法は極に近いほど限りなく引き伸ばし、南極点は描けません。規則では <code>continent</code> を並べた地物だけを描くので、並べていない南極はどの規則にも一致せず、描かれません（子の規則を持つ規則は、子のどれかが一致するときだけ一致します）。図は北緯約 80 度から南緯約 60 度までです。</p>
+<pre data-example="../examples/world-mercator.svg"><code>&lt;svg xmlns="http://www.w3.org/2000/svg" xmlns:pjsvg="https://pjsvg.net/2021/pjsvg"
+     width="800" height="480" viewBox="0 0 800 480" pjsvg:precision="1"&gt;
+  &lt;style&gt;
+    .ocean { fill: #e3f2fd; stroke: #8c959f; }
+    .land { stroke: #ffffff; stroke-width: 0.5; }
+    .c1 { fill: #c8e6c9; } .c2 { fill: #fff9c4; } .c3 { fill: #ffe0b2; } .c4 { fill: #d1c4e9; }
+    .c5 { fill: #b2dfdb; } .c6 { fill: #f8bbd0; } .c7 { fill: #dcedc8; }
+    .japan { fill: #d1242f; }
+    .grid { fill: none; stroke: #8c959f; stroke-width: 0.5; stroke-dasharray: 2 2; }
+  &lt;/style&gt;
+  &lt;pjsvg:projection id="mercator"&gt;
+    &lt;pjsvg:proj4 proj="merc" ellps="WGS84"/&gt;
+    &lt;pjsvg:scale x="0.00002" y="-0.00002"/&gt;
+    &lt;pjsvg:translate x="400" y="311"/&gt;
+  &lt;/pjsvg:projection&gt;
+  &lt;pjsvg:geodata id="world" src="data/world.geo.json"/&gt;
+  &lt;rect class="ocean" width="800" height="480"/&gt;
+  &lt;g pjsvg:projection="mercator"&gt;
+    &lt;g pjsvg:geodata="world"&gt;
+      &lt;pjsvg:match property="adm0_a3" value="JPN" class="land japan"/&gt;
+      &lt;pjsvg:match class="land" class-property="mapcolor7" class-prefix="c"&gt;
+        &lt;pjsvg:match property="continent" value="Africa"/&gt;
+        &lt;pjsvg:match property="continent" value="Asia"/&gt;
+        &lt;pjsvg:match property="continent" value="Europe"/&gt;
+        &lt;pjsvg:match property="continent" value="North America"/&gt;
+        &lt;pjsvg:match property="continent" value="South America"/&gt;
+        &lt;pjsvg:match property="continent" value="Oceania"/&gt;
+        &lt;pjsvg:match property="continent" value="Seven seas (open ocean)"/&gt;
+      &lt;/pjsvg:match&gt;
+    &lt;/g&gt;
+  &lt;/g&gt;
+&lt;/svg&gt;</code></pre>
+<figure>
+<img src="../examples/world-mercator.out.svg" alt="南極を除いたメルカトル図法の世界地図">
+<figcaption><a href="../examples/world-mercator.svg">world-mercator.svg</a> → <a href="../examples/world-mercator.out.svg">world-mercator.out.svg</a></figcaption>
+</figure>
+
+<h3 id="world-polar">ポーラーステレオ図法: イギリス、日本、オーストラリア、南極</h3>
+<p>4 つのポーラーステレオ図法の地図を、それぞれ専用の <code>g</code> で、図の別の区画に描きます。<code>clipPath</code> で各地図を区画の枠で切り取ります。各地図では、その国を赤で示します。</p>
+<ul>
+<li><code>polar0</code>（左上）: 北極を中心とし、経度 0 度を中心の経線とする図法（<code>lat_0="90" lon_0="0"</code>。北緯 60 度で正しい縮尺）で、イギリスの周辺からドイツと北欧まで。経度 0 度が地図の中央を通ります。</li>
+<li><code>polar140</code>（右上）: 北極を中心とし、東経 140 度を中心の経線とする図法（<code>lon_0="140"</code>）で、日本の周辺。</li>
+<li><code>south0</code>（左下）: 南極を中心とし、経度 0 度を中心の経線、南緯 71 度で正しい縮尺とする図法（<code>lat_0="-90" lon_0="0" lat_ts="-71"</code>。南極の地図でよく使われる形）で、経度 0 度が上。緯線は完全な円で、それぞれ西経 180 度から東経 180 度への 1 本の区間として書き、<code>pjsvg:eps</code> で円を埋めます。</li>
+<li><code>south140</code>（右下）: 南極を中心とし、東経 140 度を中心の経線とする図法（<code>lat_0="-90" lon_0="140" lat_ts="-60"</code>）で、オーストラリアの周辺。北は南緯 5 度から、南はニュージーランドまで。</li>
+</ul>
+<p>各 <code>g</code> は、描く国を子の規則で選びます。イギリスの地図は <code>continent</code>（Europe と Africa）で、日本とオーストラリアの地図は区画の枠に掛かる国のコード（<code>adm0_a3</code>）で選び、南極の地図は南極だけを描きます。どの規則にも一致しない国は描きません。これで出力が小さくなり、北極からは投影できない南極も除かれます。破線の経線は直線、緯線は円弧で、<code>pjsvg:eps</code> で描いています。</p>
+<pre data-example="../examples/world-polar.svg"><code>&lt;svg xmlns="http://www.w3.org/2000/svg" xmlns:pjsvg="https://pjsvg.net/2021/pjsvg"
+     width="900" height="920" viewBox="0 0 900 920" pjsvg:precision="1"&gt;
+  &lt;style&gt;
+    .ocean { fill: #e3f2fd; stroke: #8c959f; }
+    .land { stroke: #ffffff; stroke-width: 0.5; }
+    .c1 { fill: #c8e6c9; } .c2 { fill: #fff9c4; } .c3 { fill: #ffe0b2; } .c4 { fill: #d1c4e9; }
+    .c5 { fill: #b2dfdb; } .c6 { fill: #f8bbd0; } .c7 { fill: #dcedc8; }
+    .focus { fill: #d1242f; }
+    .grid { fill: none; stroke: #8c959f; stroke-width: 0.5; stroke-dasharray: 2 2; }
+  &lt;/style&gt;
+  &lt;defs&gt;
+    &lt;rect id="frame-uk" width="450" height="460"/&gt;
+    &lt;rect id="frame-japan" x="450" width="450" height="460"/&gt;
+    &lt;rect id="frame-antarctica" y="460" width="450" height="460"/&gt;
+    &lt;rect id="frame-australia" x="450" y="460" width="450" height="460"/&gt;
+    &lt;clipPath id="panel-uk"&gt;&lt;use href="#frame-uk"/&gt;&lt;/clipPath&gt;
+    &lt;clipPath id="panel-japan"&gt;&lt;use href="#frame-japan"/&gt;&lt;/clipPath&gt;
+    &lt;clipPath id="panel-australia"&gt;&lt;use href="#frame-australia"/&gt;&lt;/clipPath&gt;
+    &lt;clipPath id="panel-antarctica"&gt;&lt;use href="#frame-antarctica"/&gt;&lt;/clipPath&gt;
+  &lt;/defs&gt;
+  &lt;!-- North Pole, central meridian 0°: the United Kingdom and northern Europe (top left) --&gt;
+  &lt;pjsvg:projection id="polar0"&gt;
+    &lt;pjsvg:proj4 proj="stere" lat_0="90" lon_0="0" lat_ts="60" ellps="WGS84"/&gt;
+    &lt;pjsvg:scale x="0.00013" y="-0.00013"/&gt;
+    &lt;pjsvg:translate x="225" y="-332"/&gt;
+  &lt;/pjsvg:projection&gt;
+  &lt;!-- North Pole, central meridian 140°E: Japan (top right) --&gt;
+  &lt;pjsvg:projection id="polar140"&gt;
+    &lt;pjsvg:proj4 proj="stere" lat_0="90" lon_0="140" lat_ts="60" ellps="WGS84"/&gt;
+    &lt;pjsvg:scale x="0.000075" y="-0.000075"/&gt;
+    &lt;pjsvg:translate x="675" y="-212.5"/&gt;
+  &lt;/pjsvg:projection&gt;
+  &lt;!-- South Pole, central meridian 140°E: Australia (bottom right) --&gt;
+  &lt;pjsvg:projection id="south140"&gt;
+    &lt;pjsvg:proj4 proj="stere" lat_0="-90" lon_0="140" lat_ts="-60" ellps="WGS84"/&gt;
+    &lt;pjsvg:scale x="0.00005" y="-0.00005"/&gt;
+    &lt;pjsvg:translate x="675" y="1055"/&gt;
+  &lt;/pjsvg:projection&gt;
+  &lt;!-- South Pole, central meridian 0°: Antarctica (bottom left) --&gt;
+  &lt;pjsvg:projection id="south0"&gt;
+    &lt;pjsvg:proj4 proj="stere" lat_0="-90" lon_0="0" lat_ts="-71" ellps="WGS84"/&gt;
+    &lt;pjsvg:scale x="0.000065" y="-0.000065"/&gt;
+    &lt;pjsvg:translate x="225" y="690"/&gt;
+  &lt;/pjsvg:projection&gt;
+  &lt;pjsvg:geodata id="world" src="data/world.geo.json"/&gt;
+  &lt;g clip-path="url(#panel-uk)"&gt;
+    &lt;use href="#frame-uk" class="ocean"/&gt;
+    &lt;g pjsvg:projection="polar0"&gt;
+      &lt;g pjsvg:geodata="world"&gt;
+        &lt;pjsvg:match property="adm0_a3" value="GBR" class="land focus"/&gt;
+        &lt;pjsvg:match class="land" class-property="mapcolor7" class-prefix="c"&gt;
+          &lt;pjsvg:match property="continent" value="Europe"/&gt;
+          &lt;pjsvg:match property="continent" value="Africa"/&gt;
+        &lt;/pjsvg:match&gt;
+      &lt;/g&gt;
+      &lt;path class="grid" pjsvg:points="-30,30 -30,80"/&gt;
+      &lt;path class="grid" pjsvg:points="-20,30 -20,80"/&gt;
+      &lt;path class="grid" pjsvg:points="-10,30 -10,80"/&gt;
+      &lt;path class="grid" pjsvg:points="0,30 0,80"/&gt;
+      &lt;path class="grid" pjsvg:points="10,30 10,80"/&gt;
+      &lt;path class="grid" pjsvg:points="20,30 20,80"/&gt;
+      &lt;path class="grid" pjsvg:points="30,30 30,80"/&gt;
+      &lt;path class="grid" pjsvg:points="40,30 40,80"/&gt;
+      &lt;path class="grid" pjsvg:eps="0.5" pjsvg:points="-40,40 50,40"/&gt;
+      &lt;path class="grid" pjsvg:eps="0.5" pjsvg:points="-40,50 50,50"/&gt;
+      &lt;path class="grid" pjsvg:eps="0.5" pjsvg:points="-40,60 50,60"/&gt;
+      &lt;path class="grid" pjsvg:eps="0.5" pjsvg:points="-40,70 50,70"/&gt;
+    &lt;/g&gt;
+  &lt;/g&gt;
+  &lt;g clip-path="url(#panel-japan)"&gt;
+    &lt;use href="#frame-japan" class="ocean"/&gt;
+    &lt;g pjsvg:projection="polar140"&gt;
+      &lt;g pjsvg:geodata="world"&gt;
+        &lt;pjsvg:match property="adm0_a3" value="JPN" class="land focus"/&gt;
+        &lt;pjsvg:match class="land" class-property="mapcolor7" class-prefix="c"&gt;
+          &lt;pjsvg:match property="adm0_a3" value="CHN"/&gt;
+          &lt;pjsvg:match property="adm0_a3" value="KOR"/&gt;
+          &lt;pjsvg:match property="adm0_a3" value="PRK"/&gt;
+          &lt;pjsvg:match property="adm0_a3" value="MNG"/&gt;
+          &lt;pjsvg:match property="adm0_a3" value="RUS"/&gt;
+          &lt;pjsvg:match property="adm0_a3" value="PHL"/&gt;
+          &lt;pjsvg:match property="adm0_a3" value="TWN"/&gt;
+        &lt;/pjsvg:match&gt;
+      &lt;/g&gt;
+      &lt;path class="grid" pjsvg:points="110,10 110,60"/&gt;
+      &lt;path class="grid" pjsvg:points="120,10 120,60"/&gt;
+      &lt;path class="grid" pjsvg:points="130,10 130,60"/&gt;
+      &lt;path class="grid" pjsvg:points="140,10 140,60"/&gt;
+      &lt;path class="grid" pjsvg:points="150,10 150,60"/&gt;
+      &lt;path class="grid" pjsvg:points="160,10 160,60"/&gt;
+      &lt;path class="grid" pjsvg:points="170,10 170,60"/&gt;
+      &lt;path class="grid" pjsvg:eps="0.5" pjsvg:points="100,20 180,20"/&gt;
+      &lt;path class="grid" pjsvg:eps="0.5" pjsvg:points="100,30 180,30"/&gt;
+      &lt;path class="grid" pjsvg:eps="0.5" pjsvg:points="100,40 180,40"/&gt;
+      &lt;path class="grid" pjsvg:eps="0.5" pjsvg:points="100,50 180,50"/&gt;
+    &lt;/g&gt;
+  &lt;/g&gt;
+  &lt;g clip-path="url(#panel-australia)"&gt;
+    &lt;use href="#frame-australia" class="ocean"/&gt;
+    &lt;g pjsvg:projection="south140"&gt;
+      &lt;g pjsvg:geodata="world"&gt;
+        &lt;pjsvg:match property="adm0_a3" value="AUS" class="land focus"/&gt;
+        &lt;pjsvg:match class="land" class-property="mapcolor7" class-prefix="c"&gt;
+          &lt;pjsvg:match property="adm0_a3" value="IDN"/&gt;
+          &lt;pjsvg:match property="adm0_a3" value="TLS"/&gt;
+          &lt;pjsvg:match property="adm0_a3" value="PNG"/&gt;
+          &lt;pjsvg:match property="adm0_a3" value="NZL"/&gt;
+          &lt;pjsvg:match property="adm0_a3" value="NCL"/&gt;
+          &lt;pjsvg:match property="adm0_a3" value="SLB"/&gt;
+          &lt;pjsvg:match property="adm0_a3" value="VUT"/&gt;
+        &lt;/pjsvg:match&gt;
+      &lt;/g&gt;
+      &lt;path class="grid" pjsvg:points="100,5 100,-60"/&gt;
+      &lt;path class="grid" pjsvg:points="110,5 110,-60"/&gt;
+      &lt;path class="grid" pjsvg:points="120,5 120,-60"/&gt;
+      &lt;path class="grid" pjsvg:points="130,5 130,-60"/&gt;
+      &lt;path class="grid" pjsvg:points="140,5 140,-60"/&gt;
+      &lt;path class="grid" pjsvg:points="150,5 150,-60"/&gt;
+      &lt;path class="grid" pjsvg:points="160,5 160,-60"/&gt;
+      &lt;path class="grid" pjsvg:points="170,5 170,-60"/&gt;
+      &lt;path class="grid" pjsvg:eps="0.5" pjsvg:points="90,0 190,0"/&gt;
+      &lt;path class="grid" pjsvg:eps="0.5" pjsvg:points="90,-10 190,-10"/&gt;
+      &lt;path class="grid" pjsvg:eps="0.5" pjsvg:points="90,-20 190,-20"/&gt;
+      &lt;path class="grid" pjsvg:eps="0.5" pjsvg:points="90,-30 190,-30"/&gt;
+      &lt;path class="grid" pjsvg:eps="0.5" pjsvg:points="90,-40 190,-40"/&gt;
+      &lt;path class="grid" pjsvg:eps="0.5" pjsvg:points="90,-50 190,-50"/&gt;
+    &lt;/g&gt;
+  &lt;/g&gt;
+  &lt;g clip-path="url(#panel-antarctica)"&gt;
+    &lt;use href="#frame-antarctica" class="ocean"/&gt;
+    &lt;g pjsvg:projection="south0"&gt;
+      &lt;g pjsvg:geodata="world"&gt;
+        &lt;pjsvg:match property="adm0_a3" value="ATA" class="land focus"/&gt;
+      &lt;/g&gt;
+      &lt;path class="grid" pjsvg:points="-180,-90 -180,-50"/&gt;
+      &lt;path class="grid" pjsvg:points="-150,-90 -150,-50"/&gt;
+      &lt;path class="grid" pjsvg:points="-120,-90 -120,-50"/&gt;
+      &lt;path class="grid" pjsvg:points="-90,-90 -90,-50"/&gt;
+      &lt;path class="grid" pjsvg:points="-60,-90 -60,-50"/&gt;
+      &lt;path class="grid" pjsvg:points="-30,-90 -30,-50"/&gt;
+      &lt;path class="grid" pjsvg:points="0,-90 0,-50"/&gt;
+      &lt;path class="grid" pjsvg:points="30,-90 30,-50"/&gt;
+      &lt;path class="grid" pjsvg:points="60,-90 60,-50"/&gt;
+      &lt;path class="grid" pjsvg:points="90,-90 90,-50"/&gt;
+      &lt;path class="grid" pjsvg:points="120,-90 120,-50"/&gt;
+      &lt;path class="grid" pjsvg:points="150,-90 150,-50"/&gt;
+      &lt;path class="grid" pjsvg:eps="0.5" pjsvg:points="-180,-60 180,-60"/&gt;
+      &lt;path class="grid" pjsvg:eps="0.5" pjsvg:points="-180,-70 180,-70"/&gt;
+      &lt;path class="grid" pjsvg:eps="0.5" pjsvg:points="-180,-80 180,-80"/&gt;
+    &lt;/g&gt;
+  &lt;/g&gt;
+&lt;/svg&gt;</code></pre>
+<figure>
+<img src="../examples/world-polar.out.svg" alt="ポーラーステレオ図法の 4 つの地図。イギリスと北欧、日本、オーストラリア、南極と、破線の経線と曲がった緯線">
+<figcaption><a href="../examples/world-polar.svg">world-polar.svg</a> → <a href="../examples/world-polar.out.svg">world-polar.out.svg</a></figcaption>
+</figure>
+</main>
+<footer class="site">
+<p>pjsvg は <a href="https://github.com/pjsvg/pjsvg/blob/main/LICENSE">MIT ライセンス</a>のフリーソフトウェアです。ソースと配布: <a href="https://github.com/pjsvg/pjsvg">github.com/pjsvg/pjsvg</a>。</p>
+</footer>
+</body>
+</html>

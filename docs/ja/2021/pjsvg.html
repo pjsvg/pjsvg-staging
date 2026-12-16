@@ -14,6 +14,7 @@
 <nav>
 <a href="../index.html">ホーム</a>
 <a href="../usage.html">使い方</a>
+<a href="../samples.html">サンプル</a>
 <a href="../reference.html">リファレンス</a>
 <a href="pjsvg.html" aria-current="page">名前空間</a>
 <a href="https://github.com/pjsvg/pjsvg">GitHub</a>
@@ -23,8 +24,11 @@
 <main>
 <h1>pjsvg の名前空間</h1>
 <p class="lead"><code>https://pjsvg.net/2021/pjsvg</code></p>
-<p>この URI は、pjsvg の要素と属性の XML の名前空間です。SVG の文書のルート要素で、ふつうは接頭辞 <code>pjsvg</code> で宣言します。</p>
+<p>この URI は、pjsvg の要素と属性の XML の名前空間です。SVG の文書のルート要素で宣言します。接頭辞は自由に選べます。このサイトの説明と例では <code>pjsvg</code> を使っています。</p>
 <pre><code>&lt;svg xmlns="http://www.w3.org/2000/svg" xmlns:pjsvg="https://pjsvg.net/2021/pjsvg"&gt;</code></pre>
+<p>ほかの接頭辞、例えば <code>geo</code> を選んだときは、同じ名前をその接頭辞で書きます。</p>
+<pre><code>&lt;svg xmlns="http://www.w3.org/2000/svg" xmlns:geo="https://pjsvg.net/2021/pjsvg"&gt;
+  &lt;path geo:projection="japan" geo:points="130,31 135,34 139.7,35.7"/&gt;</code></pre>
 <p><code>pjsvgp</code> は、接頭辞ではなくこの URI で名前を判定します。この名前空間を使う文書は <a href="../usage.html"><code>pjsvgp</code></a> で処理し、経度・緯度の座標を投影した SVG の座標に置き換えます。名前空間はスキーマではなく、URI の先を読み込むこともありません。</p>
 
 <h2 id="names">名前</h2>
