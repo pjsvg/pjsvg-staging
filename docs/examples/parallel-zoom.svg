@@ -1,0 +1,60 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:pjsvg="https://pjsvg.net/2021/pjsvg"
+     width="440" height="440" viewBox="183 18 195 195" pjsvg:precision="1">
+  <!-- The red segment of parallel.svg (0° to 90°E on 65°S), with the same projection,
+       cut out with viewBox so that lengths are in the same units as the full picture. -->
+  <style>
+    .land { fill: #eef2f5; stroke: #8c959f; stroke-width: 0.5; }
+    .line, .aux { fill: none; vector-effect: non-scaling-stroke; }
+    .circle { stroke: #1f6feb; stroke-width: 0.75; }
+    .chord { stroke: #8c959f; stroke-width: 1.5; stroke-dasharray: 5 4; }
+    .q1 { stroke: #d1242f; stroke-width: 2.5;
+          marker-start: url(#vertex); marker-mid: url(#vertex); marker-end: url(#vertex); }
+    .aux { stroke: #1f2328; stroke-width: 1.25; stroke-dasharray: 2 3; }
+    .aux2 { stroke: #e16f24; }
+    .label { font-family: system-ui, sans-serif; font-size: 6px; fill: #1f2328; }
+    .label.d { font-size: 7px; font-weight: bold; fill: #d1242f; }
+    .label.d2 { font-size: 7px; font-weight: bold; fill: #e16f24; }
+  </style>
+  <defs>
+    <marker id="vertex" viewBox="-3 -3 6 6" markerWidth="3" markerHeight="3" markerUnits="userSpaceOnUse">
+      <circle r="2.5" fill="#1f2328"/>
+    </marker>
+    <circle id="dot" r="1.5" fill="#1f2328"/>
+    <circle id="ring" r="1.5" fill="#fff" stroke="#1f2328" stroke-width="0.6"/>
+    <circle id="dot2" r="1.5" fill="#fff" stroke="#e16f24" stroke-width="0.9"/>
+  </defs>
+  <pjsvg:projection id="south">
+    <pjsvg:proj4 proj="stere" lat_0="-90" lon_0="0" lat_ts="-71" ellps="WGS84"/>
+    <pjsvg:scale x="0.00006" y="-0.00006"/>
+    <pjsvg:translate x="200" y="200"/>
+  </pjsvg:projection>
+  <pjsvg:geodata id="world" src="data/world.geo.json"/>
+  <g pjsvg:projection="south">
+    <g pjsvg:geodata="world">
+      <pjsvg:match property="adm0_a3" value="ATA" class="land"/>
+    </g>
+    <!-- 65°S as the projected circle -->
+    <path class="line circle" pjsvg:eps="0.5" pjsvg:points="0,-65 90,-65"/>
+    <!-- the segment without eps: the straight line between the projected end points -->
+    <path class="line chord" pjsvg:points="0,-65 90,-65"/>
+    <!-- the segment with eps="1000": divided once, at 45°E -->
+    <path class="line q1" pjsvg:eps="1000" pjsvg:points="0,-65 90,-65"/>
+    <!-- first division: from the middle of the projected end points (at 45°E, 72.19°S)
+         to the projected midpoint (45°E, 65°S) -->
+    <path class="aux" pjsvg:points="45,-72.186836302 45,-65"/>
+    <use href="#ring" pjsvg:position="45,-72.186836302"/>
+    <use href="#dot" pjsvg:position="45,-65"/>
+    <!-- second level, 0° to 45°E: from the middle of the red line (at 22.5°E, 66.85°S)
+         to the projected midpoint (22.5°E, 65°S). d2² is about 158: not divided with eps="1000",
+         but it would be divided with eps="100" -->
+    <path class="aux aux2" pjsvg:points="22.5,-66.85163398 22.5,-65"/>
+    <use href="#ring" pjsvg:position="22.5,-66.85163398"/>
+    <use href="#dot2" pjsvg:position="22.5,-65"/>
+    <text class="label" pjsvg:position="0,-65" dx="-4" dy="-5">0°, 65°S</text>
+    <text class="label" pjsvg:position="90,-65" dx="-34" dy="-4">90°E, 65°S</text>
+    <text class="label" pjsvg:position="45,-65" dx="3" dy="-4">45°E, 65°S</text>
+    <text class="label d" pjsvg:position="45,-68.572898072" dx="5" dy="2">d₁ = 48.5</text>
+    <text class="label" pjsvg:position="22.5,-65" dx="-4" dy="-4">22.5°E</text>
+    <text class="label d2" pjsvg:position="22.5,-65.924279998" dx="4" dy="7">d₂ = 12.6</text>
+  </g>
+</svg>

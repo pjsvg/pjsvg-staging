@@ -28,7 +28,7 @@
     <!-- one segment from 180°W to 180°E, subdivided by eps -->
     <path class="line circle" pjsvg:eps="0.5" pjsvg:points="-180,-65 180,-65"/>
     <!-- the four 90° segments, each with a different eps -->
-    <path class="line q1" pjsvg:eps="5000" pjsvg:points="0,-65 90,-65"/>
+    <path class="line q1" pjsvg:eps="1000" pjsvg:points="0,-65 90,-65"/>
     <path class="line q2" pjsvg:eps="100" pjsvg:points="90,-65 180,-65"/>
     <path class="line q3" pjsvg:eps="10" pjsvg:points="-180,-65 -90,-65"/>
     <path class="line q4" pjsvg:eps="0.5" pjsvg:points="-90,-65 0,-65"/>

@@ -148,12 +148,12 @@
 </ul>
 <table>
 <tr><th>区間</th><th>色</th><th><code>pjsvg:eps</code></th><th>点の数</th><th>円とのずれ（最大）</th></tr>
-<tr><td>経度 0 度〜東経 90 度（右上）</td><td>赤</td><td>5000</td><td>2</td><td>48.5</td></tr>
+<tr><td>経度 0 度〜東経 90 度（右上）</td><td>赤</td><td>1000</td><td>3</td><td>12.6</td></tr>
 <tr><td>東経 90 度〜180 度（右下）</td><td>橙</td><td>100</td><td>5</td><td>3.2</td></tr>
 <tr><td>180 度〜西経 90 度（左下）</td><td>緑</td><td>10</td><td>9</td><td>0.8</td></tr>
 <tr><td>西経 90 度〜経度 0 度（左上）</td><td>紫</td><td>0.5</td><td>17</td><td>0.2</td></tr>
 </table>
-<p>ずれは出力の単位（ここではピクセル）です。赤の区間は 1 度も分けません。中点での距離の 2 乗（約 2350）が 5000 より大きくないので、両端を結ぶ直線になります。<code>eps</code> は距離の 2 乗と比べるので、ずれを <var>d</var> 程度にするには、<code>eps</code> を <var>d</var>² 程度にします。</p>
+<p>ずれは出力の単位（ここではピクセル）です。赤の区間は 1 回だけ分けます。区間の中点（東経 45 度）でのずれ <var>d</var><sub>1</sub> は 48.5 で、<var>d</var><sub>1</sub>² は約 2350 と 1000 より大きいので、そこで分けます。分けた 2 つの区間のずれは 12.6（2 乗は約 158）で 1000 以下なので、どちらもそれ以上は分けません。<code>eps</code> は距離の 2 乗と比べるので、ずれを <var>d</var> 程度にするには、<code>eps</code> を <var>d</var>² 程度にします。</p>
 <pre data-example="../examples/parallel.svg"><code>&lt;svg xmlns="http://www.w3.org/2000/svg" xmlns:pjsvg="https://pjsvg.net/2021/pjsvg"
      width="400" height="400" viewBox="0 0 400 400" pjsvg:precision="1"&gt;
   &lt;style&gt;
@@ -184,16 +184,22 @@
     &lt;!-- one segment from 180°W to 180°E, subdivided by eps --&gt;
     &lt;path class="line circle" pjsvg:eps="0.5" pjsvg:points="-180,-65 180,-65"/&gt;
     &lt;!-- the four 90° segments, each with a different eps --&gt;
-    &lt;path class="line q1" pjsvg:eps="5000" pjsvg:points="0,-65 90,-65"/&gt;
+    &lt;path class="line q1" pjsvg:eps="1000" pjsvg:points="0,-65 90,-65"/&gt;
     &lt;path class="line q2" pjsvg:eps="100" pjsvg:points="90,-65 180,-65"/&gt;
     &lt;path class="line q3" pjsvg:eps="10" pjsvg:points="-180,-65 -90,-65"/&gt;
     &lt;path class="line q4" pjsvg:eps="0.5" pjsvg:points="-90,-65 0,-65"/&gt;
   &lt;/g&gt;
 &lt;/svg&gt;</code></pre>
+<div class="figures">
 <figure>
 <img src="../examples/parallel.out.svg" alt="ポーラーステレオ図法の南極大陸。南緯 65 度の緯線を、灰色の正方形、細い青の円、点の数が次第に増える色付きの 4 つの円弧で描いたもの">
 <figcaption><a href="../examples/parallel.svg">parallel.svg</a> → <a href="../examples/parallel.out.svg">parallel.out.svg</a></figcaption>
 </figure>
+<figure>
+<img src="../examples/parallel-zoom.out.svg" alt="赤の区間を拡大した図。南緯 65 度の円、両端を結ぶ破線の直線、東経 45 度で 1 回分けた赤の線、1 回目の分割のずれ d1 = 48.5 と、分けなかった東経 22.5 度でのずれ d2 = 12.6">
+<figcaption>赤の区間を、同じ投影のまま拡大したもの（長さの単位は元の図と同じ）。灰色の破線: <code>pjsvg:eps</code> が無い場合の線。黒の点線: 1 回目の分割でのずれ <var>d</var><sub>1</sub>。投影した両端の中点（白い点）から、経緯度の中点（東経 45 度、南緯 65 度）を投影した点（黒い点）まで。<var>d</var><sub>1</sub>² は約 2350 で 1000 を超えるので、区間をここで分け、黒い点が書かれます。オレンジの点線: 0°〜東経 45 度の半分の区間でのずれ <var>d</var><sub>2</sub>。赤の線の中点（白い点）から、東経 22.5 度、南緯 65 度を投影した点（オレンジの白抜きの点）まで。<var>d</var><sub>2</sub>² は約 158 で 1000 以下なので、この区間は分けず、オレンジの点は書かれません。<code>pjsvg:eps="100"</code> なら、橙の区間と同じように分けます。<a href="../examples/parallel-zoom.svg">parallel-zoom.svg</a> → <a href="../examples/parallel-zoom.out.svg">parallel-zoom.out.svg</a></figcaption>
+</figure>
+</div>
 
 <h3 id="generated">生成する要素</h3>
 <p>描いた要素は、<code>g</code> の最後の子として、入れ物 <code>&lt;g pjsvg:generated="geodata"&gt;</code> の中に、データの順に 1 行に 1 地物ずつ加えます。</p>
