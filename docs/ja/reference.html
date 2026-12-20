@@ -442,11 +442,11 @@
 
 <h3 id="eps"><code>pjsvg:eps</code></h3>
 <pre><code>&lt;path pjsvg:eps="0.5" pjsvg:points="-180,-65 180,-65"/&gt;</code></pre>
-<p><code>pjsvg:interpolate</code> と同じ要素に書きます。祖先からは受け継ぎません。折れ線に使う属性で、<code>spline</code> と <code>spline(shortlines)</code> では、折れ線で描く 2 点以下の経路にだけ使います。長い線を投影の曲がりに沿わせるための、適応的な分割です。<code>pjsvg:eps</code> が 0.001 より大きいと、線が投影した曲線に十分近くなるまで、区間を経度と緯度での中点で分けることを繰り返します。分けた位置ごとに、その点を投影した点を加えます。十分近い区間は直線のままで、点を加えません。区間を分けるのは、十分近くないとき、つまり投影した中点と、投影した両端の中点との距離の 2 乗（<code>dx² + dy²</code>。出力の単位）が <code>eps</code> より大きいときです。<code>eps</code> と比べるのは距離の 2 乗であることに注意してください。0.001 以下なら点を加えません。</p>
+<p><code>pjsvg:points</code> を持つ <code>path</code> か、<code>pjsvg:geodata</code> を持つ <code>g</code>（すべての線とリング）に書きます。祖先からは受け継ぎません。折れ線に使う属性で、<code>spline</code> と <code>spline(shortlines)</code> では、折れ線で描く 2 点以下の経路にだけ使います。長い線を投影の曲がりに沿わせるための、適応的な分割です。<code>pjsvg:eps</code> が 0.001 より大きいと、線が投影した曲線に十分近くなるまで、区間を経度と緯度での中点で分けることを繰り返します。分けた位置ごとに、その点を投影した点を加えます。十分近い区間は直線のままで、点を加えません。区間を分けるのは、十分近くないとき、つまり投影した中点と、投影した両端の中点との距離の 2 乗（<code>dx² + dy²</code>。出力の単位）が <code>eps</code> より大きいときです。<code>eps</code> と比べるのは距離の 2 乗であることに注意してください。0.001 以下なら点を加えません。</p>
 
 <h3 id="eps-depth"><code>pjsvg:eps-depth</code></h3>
 <pre><code>&lt;path pjsvg:eps="0.5" pjsvg:eps-depth="8" pjsvg:points="-40,10 -20,10"/&gt;</code></pre>
-<p><code>pjsvg:eps</code> と同じ要素に書きます。分割の深さの上限で、0 から 64 の整数です。既定は 32 です。元の区間の深さを 0 とし、分けた半分は 1 つ深くなり、上限の深さの区間は分けません。滑らかな投影では 1 段ごとにずれがおよそ 1/16 になるので、既定の上限には達しません。地図の端のように、区間の途中で投影が飛ぶ所では、分けても飛びが無くならないので、上限の深さまで飛ぶ位置に向かって点を加え、その後は <code>pjsvg:eps</code> が無い場合と同じく 1 本の線分が地図を横切ります。0 なら区間を分けません。不正な値は、<code>pjsvg:eps</code> が無くても誤りです（<code>Invalid 'eps-depth' value: '…'</code>、終了コード 2）。</p>
+<p><code>pjsvg:eps</code> とともに、同じ <code>path</code> か <code>g</code> に指定します。分割の深さの上限を、0 から 64 の整数で指示します。既定は 32 です。元の区間の深さを 0 とし、分けた半分は 1 つ深くなり、上限の深さの区間は分けません。滑らかな投影では 1 段ごとにずれがおよそ 1/16 になるので、既定の上限には達しません。地図の端のように、区間の途中で投影が飛ぶ所では、分けても飛びが無くならないので、上限の深さまで飛ぶ位置に向かって点を加え、その後は <code>pjsvg:eps</code> が無い場合と同じく 1 本の線分が地図を横切ります。0 なら区間を分けません。不正な値は、<code>pjsvg:eps</code> が無くても誤りです（<code>Invalid 'eps-depth' value: '…'</code>、終了コード 2）。</p>
 
 <h3 id="precision"><code>pjsvg:precision</code></h3>
 <pre><code>&lt;svg xmlns="http://www.w3.org/2000/svg" xmlns:pjsvg="https://pjsvg.net/2021/pjsvg" pjsvg:precision="1"&gt;</code></pre>
