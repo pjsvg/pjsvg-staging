@@ -295,7 +295,7 @@
 <p>Four attributes on a <code>g</code> with <code>pjsvg:geodata</code> help to draw world data in any projection. Without them, nothing changes.</p>
 <ul>
 <li><a href="#seam"><code>pjsvg:seam</code></a> cuts lines and polygons at the meridian opposite the central meridian, so that nothing runs across the map.</li>
-<li><a href="#clip"><code>pjsvg:clip</code></a> keeps only a lon/lat rectangle or a circle on the globe, before projecting. Use it for projections that show only part of the Earth, such as orthographic, or that grow without limit, such as Mercator near the poles.</li>
+<li><a href="#clip"><code>pjsvg:clip</code></a> keeps only a lon/lat rectangle, a circle on the globe or a polygon, before projecting. Use it for projections that show only part of the Earth, such as orthographic, or that grow without limit, such as Mercator near the poles.</li>
 <li><a href="#outline"><code>pjsvg:outline</code></a> also draws the outline of that area, for the sea or a frame.</li>
 <li><a href="#on-error"><code>pjsvg:on-error="skip"</code></a> leaves out what cannot be projected, with a warning, instead of failing.</li>
 </ul>
@@ -371,6 +371,35 @@
 <figure>
 <img src="examples/clip.out.svg" alt="An orthographic globe centred on Japan, showing East Asia, Australia and the North Pacific with blue meridians and parallels; Europe and North America are cut at the horizon">
 <figcaption><a href="examples/clip.svg">clip.svg</a> → <a href="examples/clip.out.svg">clip.out.svg</a></figcaption>
+</figure>
+
+<h4 id="example-clip-polygon">Example: an area given as a polygon</h4>
+<p>The area is an L-shaped polygon in the GeoJSON data <code>area</code>: from 95°E to 120°W between 50°S and 15°N, and from 160°E to 120°W up to 65°N, so it crosses 180° and is concave. <code>pjsvg:clip="geodata(area)"</code> keeps only the land inside it, and <code>pjsvg:outline="ocean"</code> draws the same L shape as the sea. With <code>pjsvg:seam="auto"</code>, the area is cut at 30°W and moved in the same way as the countries, so it can be written with longitudes on both sides of 180°. Its edges are straight in longitude and latitude, so after projecting they follow the meridians and parallels.</p>
+<pre data-example="examples/clip-polygon.svg"><code>&lt;svg xmlns="http://www.w3.org/2000/svg" xmlns:pjsvg="https://pjsvg.net/2021/pjsvg"
+     width="400" height="340" viewBox="0 0 400 340" pjsvg:precision="1"&gt;
+  &lt;style&gt;
+    .ocean { fill: #ddf4ff; stroke: #57606a; }
+    .land { fill: #c8e6c9; stroke: #57606a; stroke-width: 0.3; }
+  &lt;/style&gt;
+  &lt;pjsvg:projection id="pacific"&gt;
+    &lt;pjsvg:proj4 proj="robin" lon_0="150" ellps="WGS84"/&gt;
+    &lt;pjsvg:scale x="0.000027" y="-0.000027"/&gt;
+    &lt;pjsvg:translate x="156" y="190"/&gt;
+  &lt;/pjsvg:projection&gt;
+  &lt;pjsvg:geodata id="world" src="data/world.geo.json"/&gt;
+  &lt;pjsvg:geodata id="area"&gt;&lt;![CDATA[
+{"type": "Polygon", "coordinates": [[
+  [95, -50], [-120, -50], [-120, 65], [160, 65], [160, 15], [95, 15], [95, -50]]]}
+]]&gt;&lt;/pjsvg:geodata&gt;
+  &lt;g pjsvg:projection="pacific"&gt;
+    &lt;g pjsvg:geodata="world" pjsvg:seam="auto" pjsvg:clip="geodata(area)" pjsvg:outline="ocean"&gt;
+      &lt;pjsvg:match class="land"/&gt;
+    &lt;/g&gt;
+  &lt;/g&gt;
+&lt;/svg&gt;</code></pre>
+<figure>
+<img src="examples/clip-polygon.out.svg" alt="A Robinson map centred on 150°E showing only an L-shaped area of the Pacific: Southeast Asia, Australia and New Zealand in the lower part, and Japan, Kamchatka and Alaska in the upper right part">
+<figcaption><a href="examples/clip-polygon.svg">clip-polygon.svg</a> → <a href="examples/clip-polygon.out.svg">clip-polygon.out.svg</a></figcaption>
 </figure>
 
 <h3 id="strip-geodata"><code>--strip-geodata</code></h3>
@@ -512,15 +541,20 @@
 
 <h3 id="clip"><code>pjsvg:clip</code></h3>
 <pre><code>&lt;g … pjsvg:clip="box(-180,-80,180,80)"&gt;
-&lt;g … pjsvg:clip="circle(135,35,89.9)"&gt;</code></pre>
-<p>Given on a <code>g</code> together with <code>pjsvg:geodata</code>. It names the area to draw, as a lon/lat rectangle or a circle on the globe. Only what lies inside is drawn: lines and polygons are cut at its border before projecting, and points outside are not drawn.</p>
+&lt;g … pjsvg:clip="circle(135,35,89.9)"&gt;
+&lt;g … pjsvg:clip="polygon(125,30 150,30 150,47 140,47 140,35 125,35)"&gt;
+&lt;g … pjsvg:clip="geodata(area)"&gt;</code></pre>
+<p>Given on a <code>g</code> together with <code>pjsvg:geodata</code>. It names the area to draw, as a lon/lat rectangle, a circle on the globe, a lon/lat polygon, or the polygons of GeoJSON data. Only what lies inside is drawn: lines and polygons are cut at its border before projecting, and points outside are not drawn.</p>
 <table>
 <tr><th>Value</th><th>Area</th></tr>
 <tr><td><code>box(west,south,east,north)</code></td><td>A rectangle in longitude and latitude. West must be less than east, south less than north, and latitudes between −90 and 90. With <code>pjsvg:seam</code>, longitudes are compared after they are moved.</td></tr>
 <tr><td><code>circle(lon,lat,radius)</code></td><td>The points within <code>radius</code> degrees (an angle at the centre of the Earth, on a sphere) of the centre. The radius must be greater than 0 and less than 180.</td></tr>
+<tr><td><code>polygon(lon,lat lon,lat …)</code></td><td>A polygon in longitude and latitude, which may be concave. The points are written as in <code>pjsvg:points</code>, without <code>z</code>; the polygon is closed automatically. At least three points not on one line are needed, and latitudes must be between −90 and 90. With <code>pjsvg:seam</code>, the points are used as written and compared with the moved longitudes, as with <code>box</code>.</td></tr>
+<tr><td><code>geodata(id)</code></td><td>The Polygons and MultiPolygons of the <a href="#geodata"><code>pjsvg:geodata</code></a> with this <code>id</code>, which must be defined earlier in the document; points and lines in it are not used. Holes are outside, and overlapping polygons are joined. With <code>pjsvg:seam</code>, the area is cut and moved in the same way as the drawn data, so the shapes of countries can be used on a map centred anywhere. If the <code>id</code> is not defined, or the data have no polygon, processing fails (status 1).</td></tr>
 </table>
 <ul>
 <li>Edges along the border get a point every 1°, so they follow the border after projecting. In a <code>circle</code>, every edge of the data is divided into steps of 1° or less.</li>
+<li>With <code>polygon</code> and <code>geodata</code>, the edges of the area are straight in longitude and latitude, not great circles. The points of the data inside the area are kept.</li>
 <li>A polygon that contains the point opposite the centre of a <code>circle</code>, such as a rectangle covering the whole world, becomes the whole circle.</li>
 <li>Typical values: <code>circle(lon_0,lat_0,89.9)</code> for orthographic; <code>box(-180,-85,180,85)</code> for Mercator; <code>circle(0,90,90)</code> for the northern hemisphere around the North Pole.</li>
 </ul>
@@ -529,7 +563,7 @@
 <pre><code>&lt;g … pjsvg:clip="circle(135,35,89.9)" pjsvg:outline="ocean"&gt;</code></pre>
 <p>Given on a <code>g</code> together with <code>pjsvg:geodata</code>. It names the class of the outline of the area (it must not be empty). The outline is drawn as one polygon, <code>&lt;path class="ocean" fill-rule="evenodd" d="…"/&gt;</code>, before the features in the generated container.</p>
 <ul>
-<li>The outline is the circle of <code>circle</code>, the rectangle of <code>box</code>, the range <var>λ</var><sub>s</sub> − 360 to <var>λ</var><sub>s</sub> of <code>pjsvg:seam</code> by −90 to 90, or the whole world (−180 to 180 by −90 to 90), in this order of preference.</li>
+<li>The outline is the circle of <code>circle</code>, the rectangle of <code>box</code>, the polygons of <code>polygon</code> and <code>geodata</code>, the range <var>λ</var><sub>s</sub> − 360 to <var>λ</var><sub>s</sub> of <code>pjsvg:seam</code> by −90 to 90, or the whole world (−180 to 180 by −90 to 90), in this order of preference.</li>
 <li>It is drawn even if no feature is. To draw only an outline, use data without features: <code>{"type":"FeatureCollection","features":[]}</code>.</li>
 </ul>
 

@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:pjsvg="https://pjsvg.net/2021/pjsvg"
+     width="400" height="340" viewBox="0 0 400 340" pjsvg:precision="1">
+  <style>
+    .ocean { fill: #ddf4ff; stroke: #57606a; }
+    .land { fill: #c8e6c9; stroke: #57606a; stroke-width: 0.3; }
+  </style>
+  <pjsvg:projection id="pacific">
+    <pjsvg:proj4 proj="robin" lon_0="150" ellps="WGS84"/>
+    <pjsvg:scale x="0.000027" y="-0.000027"/>
+    <pjsvg:translate x="156" y="190"/>
+  </pjsvg:projection>
+  <pjsvg:geodata id="world" src="data/world.geo.json"/>
+  <pjsvg:geodata id="area"><![CDATA[
+{"type": "Polygon", "coordinates": [[
+  [95, -50], [-120, -50], [-120, 65], [160, 65], [160, 15], [95, 15], [95, -50]]]}
+]]></pjsvg:geodata>
+  <g pjsvg:projection="pacific">
+    <g pjsvg:geodata="world" pjsvg:seam="auto" pjsvg:clip="geodata(area)" pjsvg:outline="ocean">
+      <pjsvg:match class="land"/>
+    </g>
+  </g>
+</svg>

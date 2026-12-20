@@ -295,7 +295,7 @@
 <p><code>pjsvg:geodata</code> を持つ <code>g</code> に次の 4 つの属性を書くと、世界のデータをいろいろな図法で描きやすくなります。書かなければ、何も変わりません。</p>
 <ul>
 <li><a href="#seam"><code>pjsvg:seam</code></a>: 中心の経線の反対側の経線で線と面を切り、図を横切る線が出ないようにします。</li>
-<li><a href="#clip"><code>pjsvg:clip</code></a>: 経度・緯度の矩形か、地球の上の円の中だけを、投影の前に残します。正射図法のように地球の一部しか描けない図法や、極の近くのメルカトル図法のように限りなく大きくなる図法に使います。</li>
+<li><a href="#clip"><code>pjsvg:clip</code></a>: 経度・緯度の矩形、地球の上の円、多角形の中だけを、投影の前に残します。正射図法のように地球の一部しか描けない図法や、極の近くのメルカトル図法のように限りなく大きくなる図法に使います。</li>
 <li><a href="#outline"><code>pjsvg:outline</code></a>: その範囲の外形も描きます。海や枠に使います。</li>
 <li><a href="#on-error"><code>pjsvg:on-error="skip"</code></a>: 投影できないものを、失敗にせず、警告を出して飛ばします。</li>
 </ul>
@@ -371,6 +371,35 @@
 <figure>
 <img src="../examples/clip.out.svg" alt="日本を中心にした正射図法の地球儀。東アジア、オーストラリア、北太平洋と青い経線・緯線。ヨーロッパと北アメリカは地平線で切れている">
 <figcaption><a href="../examples/clip.svg">clip.svg</a> → <a href="../examples/clip.out.svg">clip.out.svg</a></figcaption>
+</figure>
+
+<h4 id="example-clip-polygon">例: 多角形で指示する範囲</h4>
+<p>範囲は、GeoJSON のデータ <code>area</code> の L 字の多角形です。東経 95 度から西経 120 度、南緯 50 度から北緯 15 度までと、東経 160 度から西経 120 度、北緯 65 度までを合わせた形で、180 度をまたぎ、凹んでいます。<code>pjsvg:clip="geodata(area)"</code> でその中の陸だけを残し、<code>pjsvg:outline="ocean"</code> で同じ L 字を海として描きます。<code>pjsvg:seam="auto"</code> があるので、範囲も国と同じく西経 30 度で切ってずらします。そのため、範囲を 180 度の両側の経度で書けます。範囲の辺は経度・緯度の直線なので、投影した後は経線と緯線に沿います。</p>
+<pre data-example="../examples/clip-polygon.svg"><code>&lt;svg xmlns="http://www.w3.org/2000/svg" xmlns:pjsvg="https://pjsvg.net/2021/pjsvg"
+     width="400" height="340" viewBox="0 0 400 340" pjsvg:precision="1"&gt;
+  &lt;style&gt;
+    .ocean { fill: #ddf4ff; stroke: #57606a; }
+    .land { fill: #c8e6c9; stroke: #57606a; stroke-width: 0.3; }
+  &lt;/style&gt;
+  &lt;pjsvg:projection id="pacific"&gt;
+    &lt;pjsvg:proj4 proj="robin" lon_0="150" ellps="WGS84"/&gt;
+    &lt;pjsvg:scale x="0.000027" y="-0.000027"/&gt;
+    &lt;pjsvg:translate x="156" y="190"/&gt;
+  &lt;/pjsvg:projection&gt;
+  &lt;pjsvg:geodata id="world" src="data/world.geo.json"/&gt;
+  &lt;pjsvg:geodata id="area"&gt;&lt;![CDATA[
+{"type": "Polygon", "coordinates": [[
+  [95, -50], [-120, -50], [-120, 65], [160, 65], [160, 15], [95, 15], [95, -50]]]}
+]]&gt;&lt;/pjsvg:geodata&gt;
+  &lt;g pjsvg:projection="pacific"&gt;
+    &lt;g pjsvg:geodata="world" pjsvg:seam="auto" pjsvg:clip="geodata(area)" pjsvg:outline="ocean"&gt;
+      &lt;pjsvg:match class="land"/&gt;
+    &lt;/g&gt;
+  &lt;/g&gt;
+&lt;/svg&gt;</code></pre>
+<figure>
+<img src="../examples/clip-polygon.out.svg" alt="東経 150 度を中心にしたロビンソン図法の地図で、太平洋の L 字の範囲だけを描いたもの。下の部分に東南アジア、オーストラリア、ニュージーランド、右上の部分に日本、カムチャツカ、アラスカ">
+<figcaption><a href="../examples/clip-polygon.svg">clip-polygon.svg</a> → <a href="../examples/clip-polygon.out.svg">clip-polygon.out.svg</a></figcaption>
 </figure>
 
 <h3 id="strip-geodata"><code>--strip-geodata</code></h3>
@@ -512,15 +541,20 @@
 
 <h3 id="clip"><code>pjsvg:clip</code></h3>
 <pre><code>&lt;g … pjsvg:clip="box(-180,-80,180,80)"&gt;
-&lt;g … pjsvg:clip="circle(135,35,89.9)"&gt;</code></pre>
-<p><code>g</code> に <code>pjsvg:geodata</code> とともに指定します。描く範囲を、経度・緯度の矩形か、地球の上の円で指示します。範囲の中だけを描き、線と面は投影の前に範囲の境界で切ります。範囲の外の点は描きません。</p>
+&lt;g … pjsvg:clip="circle(135,35,89.9)"&gt;
+&lt;g … pjsvg:clip="polygon(125,30 150,30 150,47 140,47 140,35 125,35)"&gt;
+&lt;g … pjsvg:clip="geodata(area)"&gt;</code></pre>
+<p><code>g</code> に <code>pjsvg:geodata</code> とともに指定します。描く範囲を、経度・緯度の矩形、地球の上の円、経度・緯度の多角形、GeoJSON のデータの面のどれかで指示します。範囲の中だけを描き、線と面は投影の前に範囲の境界で切ります。範囲の外の点は描きません。</p>
 <table>
 <tr><th>値</th><th>範囲</th></tr>
 <tr><td><code>box(西,南,東,北)</code></td><td>経度・緯度の矩形。西は東より小さく、南は北より小さく、緯度は −90〜90。<code>pjsvg:seam</code> があれば、ずらした後の経度で比べます。</td></tr>
 <tr><td><code>circle(経度,緯度,半径)</code></td><td>中心から <code>半径</code> 度（地球の中心から見た角度。地球は球とする）以内の点。半径は 0 より大きく 180 未満。</td></tr>
+<tr><td><code>polygon(経度,緯度 経度,緯度 …)</code></td><td>経度・緯度の多角形。凹んだ形でもかまいません。点は <code>pjsvg:points</code> と同じに書き、<code>z</code> は書きません（自動で閉じます）。1 本の直線の上にない 3 点以上が要り、緯度は −90〜90。<code>pjsvg:seam</code> があっても書いた座標のまま使い、<code>box</code> と同じく、ずらした後の経度と比べます。</td></tr>
+<tr><td><code>geodata(id)</code></td><td>この <code>id</code> の <a href="#geodata"><code>pjsvg:geodata</code></a>（文書のそれより前で定義したもの）の Polygon と MultiPolygon。その中の点と線は使いません。穴は外で、重なる面は合わせます。<code>pjsvg:seam</code> があれば、範囲も描くデータと同じに切ってずらすので、国の形を、中央の経線がどこにある地図でもそのまま範囲に使えます。<code>id</code> が無い、面が無い場合は失敗します（終了コード 1）。</td></tr>
 </table>
 <ul>
 <li>境界に沿う辺には 1 度ごとに点を補うので、投影した後も境界に沿います。<code>circle</code> では、データのすべての辺を 1 度以下の間隔に分けます。</li>
+<li><code>polygon</code> と <code>geodata</code> の範囲の辺は、経度・緯度の直線です（大円ではありません）。範囲の中にあるデータの点は、そのまま残ります。</li>
 <li><code>circle</code> の中心の真裏の点を含む面（世界の全体を覆う矩形など）は、円の全体になります。</li>
 <li>よく使う値: 正射図法は <code>circle(lon_0,lat_0,89.9)</code>、メルカトル図法は <code>box(-180,-85,180,85)</code>、北極を中心にした北半球は <code>circle(0,90,90)</code>。</li>
 </ul>
@@ -529,7 +563,7 @@
 <pre><code>&lt;g … pjsvg:clip="circle(135,35,89.9)" pjsvg:outline="ocean"&gt;</code></pre>
 <p><code>g</code> に <code>pjsvg:geodata</code> とともに指定します。範囲の外形に付けるクラスを指示します（空にはできません）。外形は 1 つの面 <code>&lt;path class="ocean" fill-rule="evenodd" d="…"/&gt;</code> として、生成する入れ物の中の地物より前に描きます。</p>
 <ul>
-<li>外形は、<code>circle</code> の円、<code>box</code> の矩形、<code>pjsvg:seam</code> の <var>λ</var><sub>s</sub> − 360〜<var>λ</var><sub>s</sub> と −90〜90 の矩形、世界の全体（−180〜180 と −90〜90）の、この順で最初にあるものです。</li>
+<li>外形は、<code>circle</code> の円、<code>box</code> の矩形、<code>polygon</code> と <code>geodata</code> の多角形、<code>pjsvg:seam</code> の <var>λ</var><sub>s</sub> − 360〜<var>λ</var><sub>s</sub> と −90〜90 の矩形、世界の全体（−180〜180 と −90〜90）の、この順で最初にあるものです。</li>
 <li>地物を 1 つも描かなくても描きます。外形だけを描くときは、地物の無いデータ <code>{"type":"FeatureCollection","features":[]}</code> を使います。</li>
 </ul>
 
