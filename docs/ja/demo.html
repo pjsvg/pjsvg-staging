@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>デモ — pjsvg</title>
+<link rel="stylesheet" href="../style.css">
+<link rel="alternate" hreflang="en" href="../demo.html">
+<meta name="robots" content="noindex">
+</head>
+<body>
+<header class="site">
+<a class="brand" href="index.html">pjsvg</a>
+<nav>
+<a href="index.html">ホーム</a>
+<a href="usage.html">使い方</a>
+<a href="samples.html">サンプル</a>
+<a href="reference.html">リファレンス</a>
+<a href="demo.html" aria-current="page">デモ</a>
+<a href="2021/pjsvg.html">名前空間</a>
+<a href="https://github.com/pjsvg/pjsvg">GitHub</a>
+<a class="lang" href="../demo.html" hreflang="en" lang="en">English</a>
+</nav>
+</header>
+<main class="demo">
+<h1>デモ</h1>
+<p class="lead">ブラウザの中で pjsvg を動かして、世界の地図を描きます。投影法と中央の経線を変えると、その場で描き直します。</p>
+<p>このページは、選んだ設定から pjsvg の文書（下の「pjsvg の文書」）を組み立て、<a href="https://www.npmjs.com/package/@pjsvg/web">@pjsvg/web</a>（pjsvg と <a href="https://proj.org/">PROJ</a> を WebAssembly にしたもの）で処理して、出力の SVG を表示しています。世界の地図は <a href="reference.html#example-seam">リファレンスの例</a>と同じ <code>world.geo.json</code> です。自分の GeoJSON のファイルを地図に drop すると、重ねて描きます。ファイルはブラウザの中だけで使い、どこにも送りません。</p>
+<p>必要なブラウザ: Chrome 137、Firefox 131、Safari 18.4 以降。最初に約 3.4 MB を読み込みます。</p>
+
+<form class="controls" id="controls">
+<label>投影法
+<select id="preset">
+<option value="plain">経度・緯度のまま（plain）</option>
+<option value="robin">ロビンソン図法</option>
+<option value="eqearth">イコールアース図法</option>
+<option value="moll">モルワイデ図法</option>
+<option value="natearth">ナチュラルアース図法</option>
+<option value="wintri">ヴィンケル図法</option>
+<option value="merc">メルカトル図法</option>
+<option value="ortho">正射図法</option>
+<option value="laea">ランベルト正積方位図法（北極）</option>
+<option value="stere">平射図法（北極）</option>
+<option value="custom">PROJ の文字列を指定</option>
+</select></label>
+<label id="lon0-row">中央の経線 <output id="lon0-value">0°</output>
+<input type="range" id="lon0" min="-180" max="180" step="5" value="0"></label>
+<label id="lat0-row" hidden>中心の緯度 <output id="lat0-value">35°</output>
+<input type="range" id="lat0" min="-90" max="90" step="5" value="35"></label>
+<div class="custom" id="custom-row" hidden>
+<label>PROJ の文字列
+<input type="text" id="proj" spellcheck="false" autocomplete="off" placeholder="+proj=robin +lon_0=150 +R=6371000"></label>
+<label>範囲（<code>pjsvg:clip</code>。省略可）
+<input type="text" id="clip" spellcheck="false" autocomplete="off" placeholder="box(90,0,180,70)"></label>
+<button type="submit">描く</button>
+</div>
+<label>緯度経度線
+<select id="step">
+<option value="0">なし</option>
+<option value="10">10°</option>
+<option value="15" selected>15°</option>
+<option value="30">30°</option>
+</select></label>
+<label class="check"><input type="checkbox" id="world" checked> 世界の地図</label>
+<label class="file">GeoJSON のファイル
+<input type="file" id="file" accept=".json,.geojson,application/geo+json,application/json"></label>
+<button type="button" id="clear" hidden>データを外す</button>
+<button type="button" id="save" disabled>SVG を保存</button>
+</form>
+<p class="hint" id="custom-hint" hidden>「PROJ の文字列を指定」では、<code>+proj=lcc +lat_1=30 +lat_2=60 +lon_0=135 +R=6371000</code> のような PROJ の文字列で投影法を指定します（それぞれが <code>pjsvg:proj4</code> の属性になります）。投影法によっては世界の全体を描けないので、範囲を <code>pjsvg:clip</code> の書き方（<code>box(西,南,東,北)</code>、<code>circle(経度,緯度,半径)</code>、<code>polygon(…)</code>）で指定します。経度の切れ目は <code>+lon_0</code> から 180 度の経線なので、<code>box</code> の経度は <code>+lon_0</code> − 180 から <code>+lon_0</code> + 180 の間で書きます。</p>
+
+<div class="map" id="map" aria-live="polite">
+<div class="zoom">
+<button type="button" id="zoom-in" title="拡大" aria-label="拡大">+</button>
+<button type="button" id="zoom-out" title="縮小" aria-label="縮小">−</button>
+<button type="button" id="zoom-reset" title="全体を表示" aria-label="全体を表示">⤢</button>
+</div>
+</div>
+<p class="hint">地図の上でホイールを回すと拡大・縮小、ドラッグすると移動します。投影の scale と translate が変わり、pjsvg が地図を描き直します（下の文書を見てください）。投影法を変えると、全体を表示し直します。</p>
+<p class="status"><span id="status">読み込み中…</span> <span id="data-name"></span></p>
+<pre class="wrap messages" id="messages" hidden></pre>
+
+<details>
+<summary>pjsvg の文書</summary>
+<p>この文書を、隣の <code>data/</code> に <code>world.geo.json</code>（と drop したファイル）を置いて <code>pjsvgp</code> で処理すると、上の地図になります。</p>
+<pre id="source"></pre>
+</details>
+</main>
+<footer class="site">
+<p>pjsvg は <a href="https://github.com/pjsvg/pjsvg/blob/main/LICENSE">MIT ライセンス</a>のフリーソフトウェアです。ソースと配布: <a href="https://github.com/pjsvg/pjsvg">github.com/pjsvg/pjsvg</a>。</p>
+</footer>
+<script type="module" src="../demo/demo.js"></script>
+</body>
+</html>

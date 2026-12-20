@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Demo — pjsvg</title>
+<link rel="stylesheet" href="style.css">
+<link rel="alternate" hreflang="ja" href="ja/demo.html">
+<meta name="robots" content="noindex">
+</head>
+<body>
+<header class="site">
+<a class="brand" href="index.html">pjsvg</a>
+<nav>
+<a href="index.html">Home</a>
+<a href="usage.html">Usage</a>
+<a href="samples.html">Samples</a>
+<a href="reference.html">Reference</a>
+<a href="demo.html" aria-current="page">Demo</a>
+<a href="2021/pjsvg.html">Namespace</a>
+<a href="https://github.com/pjsvg/pjsvg">GitHub</a>
+<a class="lang" href="ja/demo.html" hreflang="ja" lang="ja">日本語</a>
+</nav>
+</header>
+<main class="demo">
+<h1>Demo</h1>
+<p class="lead">pjsvg running in your browser, drawing a map of the world. Change the projection or the central meridian, and the map is drawn again at once.</p>
+<p>This page builds a pjsvg document from the settings (see “The pjsvg document” below), processes it with <a href="https://www.npmjs.com/package/@pjsvg/web">@pjsvg/web</a> (pjsvg and <a href="https://proj.org/">PROJ</a> built as WebAssembly) and shows the output SVG. The world is the same <code>world.geo.json</code> as in the <a href="reference.html#example-seam">examples of the reference</a>. Drop a GeoJSON file of your own on the map to draw it on top. The file is used only in your browser and is not sent anywhere.</p>
+<p>Requires Chrome 137, Firefox 131, Safari 18.4 or later. About 3.4 MB are loaded first.</p>
+
+<form class="controls" id="controls">
+<label>Projection
+<select id="preset">
+<option value="plain">Plain (longitude and latitude)</option>
+<option value="robin">Robinson</option>
+<option value="eqearth">Equal Earth</option>
+<option value="moll">Mollweide</option>
+<option value="natearth">Natural Earth</option>
+<option value="wintri">Winkel tripel</option>
+<option value="merc">Mercator</option>
+<option value="ortho">Orthographic</option>
+<option value="laea">Lambert azimuthal equal-area (north pole)</option>
+<option value="stere">Polar stereographic (north pole)</option>
+<option value="custom">Custom PROJ string</option>
+</select></label>
+<label id="lon0-row">Central meridian <output id="lon0-value">0°</output>
+<input type="range" id="lon0" min="-180" max="180" step="5" value="0"></label>
+<label id="lat0-row" hidden>Central latitude <output id="lat0-value">35°</output>
+<input type="range" id="lat0" min="-90" max="90" step="5" value="35"></label>
+<div class="custom" id="custom-row" hidden>
+<label>PROJ string
+<input type="text" id="proj" spellcheck="false" autocomplete="off" placeholder="+proj=robin +lon_0=150 +R=6371000"></label>
+<label>Area (<code>pjsvg:clip</code>, optional)
+<input type="text" id="clip" spellcheck="false" autocomplete="off" placeholder="box(90,0,180,70)"></label>
+<button type="submit">Draw</button>
+</div>
+<label>Graticule
+<select id="step">
+<option value="0">None</option>
+<option value="10">10°</option>
+<option value="15" selected>15°</option>
+<option value="30">30°</option>
+</select></label>
+<label class="check"><input type="checkbox" id="world" checked> World map</label>
+<label class="file">GeoJSON file
+<input type="file" id="file" accept=".json,.geojson,application/geo+json,application/json"></label>
+<button type="button" id="clear" hidden>Remove the data</button>
+<button type="button" id="save" disabled>Save the SVG</button>
+</form>
+<p class="hint" id="custom-hint" hidden>With “Custom PROJ string”, give the projection as a PROJ string such as <code>+proj=lcc +lat_1=30 +lat_2=60 +lon_0=135 +R=6371000</code> (each parameter becomes an attribute of <code>pjsvg:proj4</code>). Some projections cannot draw the whole world: give the area in the form of <code>pjsvg:clip</code> (<code>box(west,south,east,north)</code>, <code>circle(lon,lat,radius)</code> or <code>polygon(…)</code>). The world is cut at the meridian 180° from <code>+lon_0</code>, so write the longitudes of <code>box</code> between <code>+lon_0</code> − 180 and <code>+lon_0</code> + 180.</p>
+
+<div class="map" id="map" aria-live="polite">
+<div class="zoom">
+<button type="button" id="zoom-in" title="Zoom in" aria-label="Zoom in">+</button>
+<button type="button" id="zoom-out" title="Zoom out" aria-label="Zoom out">−</button>
+<button type="button" id="zoom-reset" title="Fit the map" aria-label="Fit the map">⤢</button>
+</div>
+</div>
+<p class="hint">Scroll on the map to zoom, and drag to move it. The scale and translate of the projection change, and pjsvg draws the map again (see the document below). Changing the projection fits the map again.</p>
+<p class="status"><span id="status">Loading…</span> <span id="data-name"></span></p>
+<pre class="wrap messages" id="messages" hidden></pre>
+
+<details>
+<summary>The pjsvg document</summary>
+<p>This document gives the map above when processed with <code>pjsvgp</code>, with <code>world.geo.json</code> (and your file) in <code>data/</code> next to it.</p>
+<pre id="source"></pre>
+</details>
+</main>
+<footer class="site">
+<p>pjsvg is free software under the <a href="https://github.com/pjsvg/pjsvg/blob/main/LICENSE">MIT License</a>. Source and releases: <a href="https://github.com/pjsvg/pjsvg">github.com/pjsvg/pjsvg</a>.</p>
+</footer>
+<script type="module" src="demo/demo.js"></script>
+</body>
+</html>
