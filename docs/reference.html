@@ -482,7 +482,7 @@
 </ul>
 <h3 id="seam"><code>pjsvg:seam</code></h3>
 <pre><code>&lt;g pjsvg:projection="pacific" pjsvg:geodata="world" pjsvg:seam="auto"&gt;</code></pre>
-<p>On a <code>g</code> with <code>pjsvg:geodata</code>: the longitude S where lines and polygons are cut. <code>auto</code> is the <code>lon_0</code> of the projection plus 180 (0 + 180 without <code>lon_0</code>); a number is a longitude in degrees.</p>
+<p>Given on a <code>g</code> together with <code>pjsvg:geodata</code>. It names the meridian where lines and polygons are cut, by its longitude S in degrees. Instead of a number, <code>auto</code> can be given: the <code>lon_0</code> of the projection plus 180 (180 without <code>lon_0</code>).</p>
 <ul>
 <li>Longitudes of each line and ring are first joined, so that neighbouring points are never more than 180° apart. A line from 170° to −170° becomes 170° to 190°.</li>
 <li>Lines and rings are then cut wherever they cross S (or S ± 360), and each part is moved by a multiple of 360° into the range S − 360 to S. Points are moved in the same way.</li>
@@ -494,7 +494,7 @@
 <h3 id="clip"><code>pjsvg:clip</code></h3>
 <pre><code>&lt;g … pjsvg:clip="box(-180,-80,180,80)"&gt;
 &lt;g … pjsvg:clip="circle(135,35,89.9)"&gt;</code></pre>
-<p>On a <code>g</code> with <code>pjsvg:geodata</code>: draw only what lies inside an area, cutting lines and polygons at its border before projecting. Points outside are not drawn.</p>
+<p>Given on a <code>g</code> together with <code>pjsvg:geodata</code>. It names the area to draw, as a lon/lat rectangle or a circle on the globe. Only what lies inside is drawn: lines and polygons are cut at its border before projecting, and points outside are not drawn.</p>
 <table>
 <tr><th>Value</th><th>Area</th></tr>
 <tr><td><code>box(west,south,east,north)</code></td><td>A rectangle in longitude and latitude. West must be less than east, south less than north, and latitudes between −90 and 90. With <code>pjsvg:seam</code>, longitudes are compared after they are moved.</td></tr>
@@ -508,14 +508,14 @@
 
 <h3 id="outline"><code>pjsvg:outline</code></h3>
 <pre><code>&lt;g … pjsvg:clip="circle(135,35,89.9)" pjsvg:outline="ocean"&gt;</code></pre>
-<p>On a <code>g</code> with <code>pjsvg:geodata</code>: also draw the outline of the area as one polygon, <code>&lt;path class="ocean" fill-rule="evenodd" d="…"/&gt;</code>, before the features in the generated container. The value is the class and must not be empty.</p>
+<p>Given on a <code>g</code> together with <code>pjsvg:geodata</code>. It names the class of the outline of the area (it must not be empty). The outline is drawn as one polygon, <code>&lt;path class="ocean" fill-rule="evenodd" d="…"/&gt;</code>, before the features in the generated container.</p>
 <ul>
 <li>The outline is the circle of <code>circle</code>, the rectangle of <code>box</code>, the range S − 360 to S of <code>pjsvg:seam</code> by −90 to 90, or the whole world (−180 to 180 by −90 to 90), in this order of preference.</li>
 <li>It is drawn even if no feature is. To draw only an outline, use data without features: <code>{"type":"FeatureCollection","features":[]}</code>.</li>
 </ul>
 
 <h3 id="on-error"><code>pjsvg:on-error</code></h3>
-<p>On a <code>g</code> with <code>pjsvg:geodata</code>: what to do when a point cannot be projected. <code>fail</code> (the default) stops with an error. <code>skip</code> leaves out the line, the whole polygon (if any of its rings fails) or the point, and writes a warning:</p>
+<p>Given on a <code>g</code> together with <code>pjsvg:geodata</code>. It names what to do when a point cannot be projected: <code>fail</code> or <code>skip</code>. <code>fail</code> (the default) stops with an error. <code>skip</code> leaves out the line, the whole polygon (if any of its rings fails) or the point, and writes a warning:</p>
 <pre><code>Warning: geodata 'world': /features/12/geometry/coordinates/0: failed to project; skipped</code></pre>
 <p>With a correct <code>pjsvg:clip</code>, nothing fails; <code>skip</code> is a safety net.</p>
 </main>
