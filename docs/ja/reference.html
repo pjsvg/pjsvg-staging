@@ -112,6 +112,9 @@
 <h4 id="eps"><code>pjsvg:eps</code></h4>
 <p>長い線を投影の曲がりに沿わせるための、適応的な分割です。<code>pjsvg:eps</code> が 0.001 より大きいと、線が投影した曲線に十分近くなるまで、区間を経度と緯度での中点で分けることを繰り返します。分けた位置ごとに、その点を投影した点を加えます。十分近い区間は直線のままで、点を加えません。区間を分けるのは、十分近くないとき、つまり投影した中点と、投影した両端の中点との距離の 2 乗（<code>dx² + dy²</code>。出力の単位）が <code>eps</code> より大きいときです。<code>eps</code> と比べるのは距離の 2 乗であることに注意してください。0.001 以下なら点を加えません。</p>
 
+<h4 id="eps-depth"><code>pjsvg:eps-depth</code></h4>
+<p><code>pjsvg:eps</code> と同じ要素に書きます。分割の深さの上限で、0 から 64 の整数です。既定は 32 です。元の区間の深さを 0 とし、分けた半分は 1 つ深くなり、上限の深さの区間は分けません。滑らかな投影では 1 段ごとにずれがおよそ 1/16 になるので、既定の上限には達しません。地図の端のように、区間の途中で投影が飛ぶ所では、分けても飛びが無くならないので、上限の深さまで飛ぶ位置に向かって点を加え、その後は <code>pjsvg:eps</code> が無い場合と同じく 1 本の線分が地図を横切ります。0 なら区間を分けません。不正な値は、<code>pjsvg:eps</code> が無くても誤りです（<code>Invalid 'eps-depth' value: '…'</code>、終了コード 2）。</p>
+
 <h4 id="example-spline">例: なめらかな線</h4>
 <p>同じ点に <code>pjsvg:interpolate="spline"</code> を付けると、Bézier 曲線でできたなめらかな線になります（青）。灰色は折れ線のままのものです。ルート要素の <code>pjsvg:precision="1"</code> で、座標を小数点以下 3 桁ではなく 1 桁で書きます。</p>
 <pre data-example="../examples/spline.svg"><code>&lt;svg xmlns="http://www.w3.org/2000/svg" xmlns:pjsvg="https://pjsvg.net/2021/pjsvg"
@@ -460,7 +463,7 @@
 <pre><code>&lt;g pjsvg:projection="plain" pjsvg:geodata="town"&gt;
   &lt;pjsvg:match property="kind" value="road" class="road"/&gt;
 &lt;/g&gt;</code></pre>
-<p><code>g</code> 要素に書きます。この <code>id</code> のデータを描きます。データは文書のそれより前で定義し、<code>g</code> には現在の投影が必要です。<code>g</code> の <code>pjsvg:interpolate</code> と <code>pjsvg:eps</code> は、すべての線とリングに適用します。<a href="#seam"><code>pjsvg:seam</code></a>、<a href="#clip"><code>pjsvg:clip</code></a>、<a href="#outline"><code>pjsvg:outline</code></a>、<a href="#on-error"><code>pjsvg:on-error</code></a> で、データを切り、範囲で切り取り、外形を描きます。子の <code>pjsvg:match</code> で、描く地物とそのクラスを選びます。規則が 1 つも無ければ、点を除くすべての地物をクラスなしで描きます。</p>
+<p><code>g</code> 要素に書きます。この <code>id</code> のデータを描きます。データは文書のそれより前で定義し、<code>g</code> には現在の投影が必要です。<code>g</code> の <code>pjsvg:interpolate</code>、<code>pjsvg:eps</code>、<code>pjsvg:eps-depth</code> は、すべての線とリングに適用します。<a href="#seam"><code>pjsvg:seam</code></a>、<a href="#clip"><code>pjsvg:clip</code></a>、<a href="#outline"><code>pjsvg:outline</code></a>、<a href="#on-error"><code>pjsvg:on-error</code></a> で、データを切り、範囲で切り取り、外形を描きます。子の <code>pjsvg:match</code> で、描く地物とそのクラスを選びます。規則が 1 つも無ければ、点を除くすべての地物をクラスなしで描きます。</p>
 
 <h3 id="match"><code>pjsvg:match</code></h3>
 <p>規則です。<code>pjsvg:geodata</code> を持つ <code>g</code> の直接の子に書きます。規則は入れ子にできます。</p>
