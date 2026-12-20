@@ -481,8 +481,10 @@
 <li>Unknown attributes without a namespace, or text and other elements inside a rule, are errors (<code>Invalid match rule</code>).</li>
 </ul>
 <h3 id="seam"><code>pjsvg:seam</code></h3>
-<pre><code>&lt;g pjsvg:projection="pacific" pjsvg:geodata="world" pjsvg:seam="auto"&gt;</code></pre>
+<pre><code>&lt;g pjsvg:projection="pacific" pjsvg:geodata="world" pjsvg:seam="auto"&gt;
+&lt;g pjsvg:projection="plain" pjsvg:geodata="world" pjsvg:seam="330"&gt;</code></pre>
 <p>Given on a <code>g</code> together with <code>pjsvg:geodata</code>. It names the meridian where lines and polygons are cut, by its longitude <var>λ</var><sub>s</sub> in degrees. Instead of a number, <code>auto</code> can be given: the <code>lon_0</code> of the projection plus 180 (180 without <code>lon_0</code>).</p>
+<p>A number is useful when the centre of the map is not set by <code>lon_0</code>, for example in a projection with only <code>pjsvg:scale</code> and <code>pjsvg:translate</code>. With <code>pjsvg:seam="330"</code>, longitudes are drawn from −30 to 330, which puts the Pacific in the middle; move the picture with <code>pjsvg:translate</code> to match.</p>
 <ul>
 <li>Longitudes of each line and ring are first joined, so that neighbouring points are never more than 180° apart. A line from 170° to −170° becomes 170° to 190°.</li>
 <li>Lines and rings are then cut wherever they cross <var>λ</var><sub>s</sub> (or <var>λ</var><sub>s</sub> ± 360), and each part is moved by a multiple of 360° into the range <var>λ</var><sub>s</sub> − 360 to <var>λ</var><sub>s</sub>. Points are moved in the same way.</li>

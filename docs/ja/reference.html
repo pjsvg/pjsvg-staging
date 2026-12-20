@@ -481,8 +481,10 @@
 <li>名前空間の無い未知の属性や、規則の中のテキストやほかの要素は誤りです（<code>Invalid match rule</code>）。</li>
 </ul>
 <h3 id="seam"><code>pjsvg:seam</code></h3>
-<pre><code>&lt;g pjsvg:projection="pacific" pjsvg:geodata="world" pjsvg:seam="auto"&gt;</code></pre>
+<pre><code>&lt;g pjsvg:projection="pacific" pjsvg:geodata="world" pjsvg:seam="auto"&gt;
+&lt;g pjsvg:projection="plain" pjsvg:geodata="world" pjsvg:seam="330"&gt;</code></pre>
 <p><code>g</code> に <code>pjsvg:geodata</code> とともに指定します。線と面を切る経線を、その経度 <var>λ</var><sub>s</sub>（度）で指示します。数値のほかに <code>auto</code> を指定でき、投影の <code>lon_0</code> に 180 を足した経度（<code>lon_0</code> が無ければ 180）を表します。</p>
+<p>数値は、図の中心を <code>lon_0</code> で決めないとき、例えば <code>pjsvg:scale</code> と <code>pjsvg:translate</code> だけの投影で使います。<code>pjsvg:seam="330"</code> では経度を −30 から 330 の範囲で描くので、太平洋が中央に来ます。図の位置は、それに合わせて <code>pjsvg:translate</code> で動かします。</p>
 <ul>
 <li>まず、線とリングの経度を、隣どうしの点が 180 度より離れないようにつなぎます。170 度から −170 度への線は、170 度から 190 度になります。</li>
 <li>次に、<var>λ</var><sub>s</sub>（または <var>λ</var><sub>s</sub> ± 360）をまたぐ所で線とリングを切り、部分ごとに 360 度の倍数だけずらして、<var>λ</var><sub>s</sub> − 360 から <var>λ</var><sub>s</sub> の範囲に入れます。点も同じようにずらします。</li>
