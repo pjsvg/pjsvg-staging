@@ -446,7 +446,13 @@
 
 <h3 id="eps-depth"><code>pjsvg:eps-depth</code></h3>
 <pre><code>&lt;path pjsvg:eps="0.5" pjsvg:eps-depth="8" pjsvg:points="-40,10 -20,10"/&gt;</code></pre>
-<p><code>pjsvg:eps</code> とともに、同じ <code>path</code> か <code>g</code> に指定します。分割の深さの上限を、0 から 64 の整数で指示します。既定は 32 です。元の区間の深さを 0 とし、分けた半分は 1 つ深くなり、上限の深さの区間は分けません。滑らかな投影では 1 段ごとにずれがおよそ 1/16 になるので、既定の上限には達しません。地図の端のように、区間の途中で投影が飛ぶ所では、分けても飛びが無くならないので、上限の深さまで飛ぶ位置に向かって点を加え、その後は <code>pjsvg:eps</code> が無い場合と同じく 1 本の線分が地図を横切ります。0 なら区間を分けません。不正な値は、<code>pjsvg:eps</code> が無くても誤りです（<code>Invalid 'eps-depth' value: '…'</code>、終了コード 2）。</p>
+<p><code>pjsvg:eps</code> とともに、同じ <code>path</code> か <code>g</code> に指定します。<code>pjsvg:eps</code> の分割の深さの上限を、0 から 64 の整数で指示します。既定は 32 です。</p>
+<ul>
+<li>一緒に指定した <code>pjsvg:eps</code> にのみ有効で、他所で指定されている <code>pjsvg:eps</code> に効果は及びません。</li>
+<li>元の区間の深さを 0 とし、分けた半分は 1 つ深くなります。上限の深さの区間はそれ以上分けません。0 なら区間を分けません。</li>
+<li>地図の端のように、区間の途中で投影が飛ぶ所で加わる点の数を抑えます。</li>
+<li>不正な値は、<code>pjsvg:eps</code> が無くても誤りです（<code>Invalid 'eps-depth' value: '…'</code>、終了コード 2）。</li>
+</ul>
 
 <h3 id="precision"><code>pjsvg:precision</code></h3>
 <pre><code>&lt;svg xmlns="http://www.w3.org/2000/svg" xmlns:pjsvg="https://pjsvg.net/2021/pjsvg" pjsvg:precision="1"&gt;</code></pre>

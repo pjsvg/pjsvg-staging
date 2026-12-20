@@ -446,7 +446,13 @@
 
 <h3 id="eps-depth"><code>pjsvg:eps-depth</code></h3>
 <pre><code>&lt;path pjsvg:eps="0.5" pjsvg:eps-depth="8" pjsvg:points="-40,10 -20,10"/&gt;</code></pre>
-<p>Given together with <code>pjsvg:eps</code>, on the same <code>path</code> or <code>g</code>. It names the maximum depth of the subdivision, as an integer from 0 to 64. The default is 32. The original segment has depth 0, each half is one level deeper, and a segment at the maximum depth is not divided. On a smooth projection each level makes the gap about 16 times smaller, so the default is never reached. Where the projection jumps inside a segment, for example at the edge of the map, dividing never closes the gap: points are added towards the jump until the maximum depth, and then one segment crosses the map, as without <code>pjsvg:eps</code>. With 0 no segment is divided. An invalid value is an error (<code>Invalid 'eps-depth' value: '…'</code>, exit code 2), even without <code>pjsvg:eps</code>.</p>
+<p>Given together with <code>pjsvg:eps</code>, on the same <code>path</code> or <code>g</code>. It names the maximum depth of the <code>pjsvg:eps</code> subdivision, as an integer from 0 to 64. The default is 32.</p>
+<ul>
+<li>It applies only to the <code>pjsvg:eps</code> given with it, and has no effect on <code>pjsvg:eps</code> given elsewhere.</li>
+<li>The original segment has depth 0, and each half is one level deeper. A segment at the maximum depth is not divided further. With 0, no segment is divided.</li>
+<li>It limits the points added where the projection jumps inside a segment, such as at the edge of the map.</li>
+<li>An invalid value is an error (<code>Invalid 'eps-depth' value: '…'</code>, status 2), even without <code>pjsvg:eps</code>.</li>
+</ul>
 
 <h3 id="precision"><code>pjsvg:precision</code></h3>
 <pre><code>&lt;svg xmlns="http://www.w3.org/2000/svg" xmlns:pjsvg="https://pjsvg.net/2021/pjsvg" pjsvg:precision="1"&gt;</code></pre>
