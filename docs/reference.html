@@ -37,6 +37,9 @@
 <li><a href="#projection-attr">pjsvg:projection (attribute)</a></li>
 <li><a href="#position">pjsvg:position</a></li>
 <li><a href="#points">pjsvg:points</a></li>
+<li><a href="#interpolate">pjsvg:interpolate</a></li>
+<li><a href="#eps">pjsvg:eps</a></li>
+<li><a href="#eps-depth">pjsvg:eps-depth</a></li>
 <li><a href="#precision">pjsvg:precision</a></li>
 <li><a href="#geodata">pjsvg:geodata (element)</a></li>
 <li><a href="#geodata-attr">pjsvg:geodata (attribute)</a></li>
@@ -45,6 +48,7 @@
 <li><a href="#clip">pjsvg:clip</a></li>
 <li><a href="#outline">pjsvg:outline</a></li>
 <li><a href="#on-error">pjsvg:on-error</a></li>
+<li><a href="#generated-attr">pjsvg:generated</a></li>
 </ul></li>
 </ul>
 
@@ -98,22 +102,7 @@
 <p>When the central meridian is moved with <code>lon_0</code>, the edge moves to the meridian 180° away from it. With <code>lon_0="10"</code>, for example, a path that crosses 170°W runs across the map, even if the data are split at 180°E/180°W. For GeoJSON data, write <code>pjsvg:seam="auto"</code> on the <code>g</code>: lines and polygons are then cut at the edge of the map (see <a href="#cutting">Cutting and clipping GeoJSON</a>). <code>pjsvg:points</code> paths are not cut.</p>
 
 <h3 id="interpolation">Path interpolation</h3>
-<p><code>pjsvg:interpolate</code> and <code>pjsvg:eps</code> decide how the points of <code>pjsvg:points</code> are joined. On a <code>g</code> with <code>pjsvg:geodata</code>, they apply in the same way to every line and ring of the data.</p>
-
-<h4 id="interpolate"><code>pjsvg:interpolate</code></h4>
-<table>
-<tr><th>Value</th><th>Result</th></tr>
-<tr><td>(none)</td><td>Straight lines between the points: <code>M x,y L x,y …</code></td></tr>
-<tr><td><code>spline</code></td><td>A smooth cubic spline through the points, written as Bézier curves: <code>M x,y C …</code>. With two points or fewer, straight lines.</td></tr>
-<tr><td><code>spline(shortlines)</code></td><td>The same spline written as short straight lines, one unit long in output coordinates. With two points or fewer, straight lines.</td></tr>
-</table>
-<p>Any other value is an error (<code>Invalid 'interpolate' expression: '…'</code>, status 2). With <code>spline(shortlines)</code>, the number of points grows with the length of the line in output units, so scale the projection to a sensible size first.</p>
-
-<h4 id="eps"><code>pjsvg:eps</code></h4>
-<p>Adaptive subdivision, so that long lines follow the curvature of the projection. If <code>pjsvg:eps</code> is greater than 0.001, each segment is divided at its midpoint in longitude and latitude, again and again, until the line is close enough to the projected curve. The projected point at each place where a segment is divided is added; a segment that is close enough is drawn as a straight line and adds no point. A segment is divided while it is not close enough, which means that the squared distance (<code>dx² + dy²</code>, in output units) between the projected midpoint and the middle of the projected end points is greater than <code>eps</code>; note that <code>eps</code> is compared with the squared distance. With 0.001 or less, no points are added.</p>
-
-<h4 id="eps-depth"><code>pjsvg:eps-depth</code></h4>
-<p>Written on the same element as <code>pjsvg:eps</code>: the maximum depth of the subdivision, an integer from 0 to 64. The default is 32. The original segment has depth 0, each half is one level deeper, and a segment at the maximum depth is not divided. On a smooth projection each level makes the gap about 16 times smaller, so the default is never reached. Where the projection jumps inside a segment, for example at the edge of the map, dividing never closes the gap: points are added towards the jump until the maximum depth, and then one segment crosses the map, as without <code>pjsvg:eps</code>. With 0 no segment is divided. An invalid value is an error (<code>Invalid 'eps-depth' value: '…'</code>, exit code 2), even without <code>pjsvg:eps</code>.</p>
+<p><code>pjsvg:interpolate</code> and <code>pjsvg:eps</code> decide how the points of <code>pjsvg:points</code> are joined. On a <code>g</code> with <code>pjsvg:geodata</code>, they apply in the same way to every line and ring of the data. The values are described under <a href="#interpolate"><code>pjsvg:interpolate</code></a>, <a href="#eps"><code>pjsvg:eps</code></a> and <a href="#eps-depth"><code>pjsvg:eps-depth</code></a>.</p>
 
 <h4 id="example-spline">Example: a smooth line</h4>
 <p>The same points with <code>pjsvg:interpolate="spline"</code> become a smooth curve made of Bézier segments (blue); the grey line is the straight version. <code>pjsvg:precision="1"</code> on the root element writes one decimal place instead of three.</p>
@@ -440,6 +429,25 @@
 <li>A path with <code>pjsvg:points</code> needs a current projection; without one, processing fails (status 1).</li>
 </ul>
 
+<h3 id="interpolate"><code>pjsvg:interpolate</code></h3>
+<pre><code>&lt;path pjsvg:interpolate="spline" pjsvg:points="135,30 140,40 150,35 155,42"/&gt;</code></pre>
+<p>On a <code>path</code> with <code>pjsvg:points</code>, or on a <code>g</code> with <code>pjsvg:geodata</code> (every line and ring): how the points are joined. Not inherited from ancestors. See <a href="#interpolation">Path interpolation</a> for examples.</p>
+<table>
+<tr><th>Value</th><th>Result</th></tr>
+<tr><td>(none)</td><td>Straight lines between the points: <code>M x,y L x,y …</code></td></tr>
+<tr><td><code>spline</code></td><td>A smooth cubic spline through the points, written as Bézier curves: <code>M x,y C …</code>. With two points or fewer, straight lines.</td></tr>
+<tr><td><code>spline(shortlines)</code></td><td>The same spline written as short straight lines, one unit long in output coordinates. With two points or fewer, straight lines.</td></tr>
+</table>
+<p>Any other value is an error (<code>Invalid 'interpolate' expression: '…'</code>, status 2). With <code>spline(shortlines)</code>, the number of points grows with the length of the line in output units, so scale the projection to a sensible size first.</p>
+
+<h3 id="eps"><code>pjsvg:eps</code></h3>
+<pre><code>&lt;path pjsvg:eps="0.5" pjsvg:points="-180,-65 180,-65"/&gt;</code></pre>
+<p>On the same elements as <code>pjsvg:interpolate</code>. Not inherited from ancestors. It applies to straight lines: with <code>spline</code> or <code>spline(shortlines)</code> it is used only for paths of two points or fewer, which are drawn as straight lines. Adaptive subdivision, so that long lines follow the curvature of the projection. If <code>pjsvg:eps</code> is greater than 0.001, each segment is divided at its midpoint in longitude and latitude, again and again, until the line is close enough to the projected curve. The projected point at each place where a segment is divided is added; a segment that is close enough is drawn as a straight line and adds no point. A segment is divided while it is not close enough, which means that the squared distance (<code>dx² + dy²</code>, in output units) between the projected midpoint and the middle of the projected end points is greater than <code>eps</code>; note that <code>eps</code> is compared with the squared distance. With 0.001 or less, no points are added.</p>
+
+<h3 id="eps-depth"><code>pjsvg:eps-depth</code></h3>
+<pre><code>&lt;path pjsvg:eps="0.5" pjsvg:eps-depth="8" pjsvg:points="-40,10 -20,10"/&gt;</code></pre>
+<p>Written on the same element as <code>pjsvg:eps</code>: the maximum depth of the subdivision, an integer from 0 to 64. The default is 32. The original segment has depth 0, each half is one level deeper, and a segment at the maximum depth is not divided. On a smooth projection each level makes the gap about 16 times smaller, so the default is never reached. Where the projection jumps inside a segment, for example at the edge of the map, dividing never closes the gap: points are added towards the jump until the maximum depth, and then one segment crosses the map, as without <code>pjsvg:eps</code>. With 0 no segment is divided. An invalid value is an error (<code>Invalid 'eps-depth' value: '…'</code>, exit code 2), even without <code>pjsvg:eps</code>.</p>
+
 <h3 id="precision"><code>pjsvg:precision</code></h3>
 <pre><code>&lt;svg xmlns="http://www.w3.org/2000/svg" xmlns:pjsvg="https://pjsvg.net/2021/pjsvg" pjsvg:precision="1"&gt;</code></pre>
 <p>On the root element only: the number of decimal places in all output coordinates, an integer from 0 to 12. The default is 3. An invalid value is an error (<code>Invalid precision: '…'</code>, status 1). It does not change <code>pjsvg:eps</code> or the step of <code>spline(shortlines)</code>.</p>
@@ -523,6 +531,14 @@
 <p>Given on a <code>g</code> together with <code>pjsvg:geodata</code>. It names what to do when a point cannot be projected: <code>fail</code> or <code>skip</code>. <code>fail</code> (the default) stops with an error. <code>skip</code> leaves out the line, the whole polygon (if any of its rings fails) or the point, and writes a warning:</p>
 <pre><code>Warning: geodata 'world': /features/12/geometry/coordinates/0: failed to project; skipped</code></pre>
 <p>With a correct <code>pjsvg:clip</code>, nothing fails; <code>skip</code> is a safety net.</p>
+
+<h3 id="generated-attr"><code>pjsvg:generated</code></h3>
+<pre><code>&lt;g pjsvg:generated="geodata"&gt; … &lt;/g&gt;</code></pre>
+<p>Written by pjsvg, not by hand. It marks the container of the drawn elements that pjsvg adds as the last child of a <code>g</code> with <code>pjsvg:geodata</code> (see <a href="#generated">Generated elements</a>). The value is always <code>geodata</code>, and the prefix is that of the <code>pjsvg:geodata</code> attribute of the <code>g</code>.</p>
+<ul>
+<li>When the document is processed again, every direct child of that <code>g</code> with <code>pjsvg:generated</code> (whatever its value) is removed before the data are drawn again. Do not put this attribute on your own elements there.</li>
+<li><a href="#strip-geodata"><code>--strip-geodata</code></a> removes the attribute and keeps the container and the drawn elements.</li>
+</ul>
 </main>
 <footer class="site">
 <p>pjsvg is free software under the <a href="https://github.com/pjsvg/pjsvg/blob/main/LICENSE">MIT License</a>. Source and releases: <a href="https://github.com/pjsvg/pjsvg">github.com/pjsvg/pjsvg</a>.</p>

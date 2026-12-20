@@ -37,6 +37,9 @@
 <li><a href="#projection-attr">pjsvg:projection（属性）</a></li>
 <li><a href="#position">pjsvg:position</a></li>
 <li><a href="#points">pjsvg:points</a></li>
+<li><a href="#interpolate">pjsvg:interpolate</a></li>
+<li><a href="#eps">pjsvg:eps</a></li>
+<li><a href="#eps-depth">pjsvg:eps-depth</a></li>
 <li><a href="#precision">pjsvg:precision</a></li>
 <li><a href="#geodata">pjsvg:geodata（要素）</a></li>
 <li><a href="#geodata-attr">pjsvg:geodata（属性）</a></li>
@@ -45,6 +48,7 @@
 <li><a href="#clip">pjsvg:clip</a></li>
 <li><a href="#outline">pjsvg:outline</a></li>
 <li><a href="#on-error">pjsvg:on-error</a></li>
+<li><a href="#generated-attr">pjsvg:generated</a></li>
 </ul></li>
 </ul>
 
@@ -98,22 +102,7 @@
 <p>中心の経線を <code>lon_0</code> で動かすと、端はその中心から 180 度離れた経線に移ります。例えば <code>lon_0="10"</code> では、データが東経 180 度と西経 180 度の境で分けてあっても、西経 170 度をまたぐ経路が図を横切ります。GeoJSON のデータでは、<code>g</code> に <code>pjsvg:seam="auto"</code> を書くと、線と面を図の端で切ります（<a href="#cutting">GeoJSON の切れ目と範囲</a>）。<code>pjsvg:points</code> の経路は切りません。</p>
 
 <h3 id="interpolation">パスの補間</h3>
-<p><code>pjsvg:interpolate</code> と <code>pjsvg:eps</code> は、<code>pjsvg:points</code> の点をどう結ぶかを決めます。<code>pjsvg:geodata</code> を持つ <code>g</code> に書くと、データのすべての線とリングに同じように適用します。</p>
-
-<h4 id="interpolate"><code>pjsvg:interpolate</code></h4>
-<table>
-<tr><th>値</th><th>結果</th></tr>
-<tr><td>（なし）</td><td>点の間を直線で結ぶ: <code>M x,y L x,y …</code></td></tr>
-<tr><td><code>spline</code></td><td>点を通るなめらかな 3 次スプラインを Bézier 曲線で書く: <code>M x,y C …</code>。点が 2 個以下なら直線。</td></tr>
-<tr><td><code>spline(shortlines)</code></td><td>同じスプラインを、出力の座標で長さ 1 の短い直線の列で書く。点が 2 個以下なら直線。</td></tr>
-</table>
-<p>そのほかの値は誤りです（<code>Invalid 'interpolate' expression: '…'</code>、終了コード 2）。<code>spline(shortlines)</code> では、出力の単位での線の長さに応じて点の数が増えるので、先に投影を適当な大きさに拡大・縮小してください。</p>
-
-<h4 id="eps"><code>pjsvg:eps</code></h4>
-<p>長い線を投影の曲がりに沿わせるための、適応的な分割です。<code>pjsvg:eps</code> が 0.001 より大きいと、線が投影した曲線に十分近くなるまで、区間を経度と緯度での中点で分けることを繰り返します。分けた位置ごとに、その点を投影した点を加えます。十分近い区間は直線のままで、点を加えません。区間を分けるのは、十分近くないとき、つまり投影した中点と、投影した両端の中点との距離の 2 乗（<code>dx² + dy²</code>。出力の単位）が <code>eps</code> より大きいときです。<code>eps</code> と比べるのは距離の 2 乗であることに注意してください。0.001 以下なら点を加えません。</p>
-
-<h4 id="eps-depth"><code>pjsvg:eps-depth</code></h4>
-<p><code>pjsvg:eps</code> と同じ要素に書きます。分割の深さの上限で、0 から 64 の整数です。既定は 32 です。元の区間の深さを 0 とし、分けた半分は 1 つ深くなり、上限の深さの区間は分けません。滑らかな投影では 1 段ごとにずれがおよそ 1/16 になるので、既定の上限には達しません。地図の端のように、区間の途中で投影が飛ぶ所では、分けても飛びが無くならないので、上限の深さまで飛ぶ位置に向かって点を加え、その後は <code>pjsvg:eps</code> が無い場合と同じく 1 本の線分が地図を横切ります。0 なら区間を分けません。不正な値は、<code>pjsvg:eps</code> が無くても誤りです（<code>Invalid 'eps-depth' value: '…'</code>、終了コード 2）。</p>
+<p><code>pjsvg:interpolate</code> と <code>pjsvg:eps</code> は、<code>pjsvg:points</code> の点をどう結ぶかを決めます。<code>pjsvg:geodata</code> を持つ <code>g</code> に書くと、データのすべての線とリングに同じように適用します。値は <a href="#interpolate"><code>pjsvg:interpolate</code></a>、<a href="#eps"><code>pjsvg:eps</code></a>、<a href="#eps-depth"><code>pjsvg:eps-depth</code></a> で説明します。</p>
 
 <h4 id="example-spline">例: なめらかな線</h4>
 <p>同じ点に <code>pjsvg:interpolate="spline"</code> を付けると、Bézier 曲線でできたなめらかな線になります（青）。灰色は折れ線のままのものです。ルート要素の <code>pjsvg:precision="1"</code> で、座標を小数点以下 3 桁ではなく 1 桁で書きます。</p>
@@ -440,6 +429,25 @@
 <li><code>pjsvg:points</code> を持つ経路には、現在の投影が必要です。無ければ失敗します（終了コード 1）。</li>
 </ul>
 
+<h3 id="interpolate"><code>pjsvg:interpolate</code></h3>
+<pre><code>&lt;path pjsvg:interpolate="spline" pjsvg:points="135,30 140,40 150,35 155,42"/&gt;</code></pre>
+<p><code>pjsvg:points</code> を持つ <code>path</code> か、<code>pjsvg:geodata</code> を持つ <code>g</code>（すべての線とリング）に書きます。点の結び方です。祖先からは受け継ぎません。例は<a href="#interpolation">パスの補間</a>にあります。</p>
+<table>
+<tr><th>値</th><th>結果</th></tr>
+<tr><td>（なし）</td><td>点の間を直線で結ぶ: <code>M x,y L x,y …</code></td></tr>
+<tr><td><code>spline</code></td><td>点を通るなめらかな 3 次スプラインを Bézier 曲線で書く: <code>M x,y C …</code>。点が 2 個以下なら直線。</td></tr>
+<tr><td><code>spline(shortlines)</code></td><td>同じスプラインを、出力の座標で長さ 1 の短い直線の列で書く。点が 2 個以下なら直線。</td></tr>
+</table>
+<p>そのほかの値は誤りです（<code>Invalid 'interpolate' expression: '…'</code>、終了コード 2）。<code>spline(shortlines)</code> では、出力の単位での線の長さに応じて点の数が増えるので、先に投影を適当な大きさに拡大・縮小してください。</p>
+
+<h3 id="eps"><code>pjsvg:eps</code></h3>
+<pre><code>&lt;path pjsvg:eps="0.5" pjsvg:points="-180,-65 180,-65"/&gt;</code></pre>
+<p><code>pjsvg:interpolate</code> と同じ要素に書きます。祖先からは受け継ぎません。折れ線に使う属性で、<code>spline</code> と <code>spline(shortlines)</code> では、折れ線で描く 2 点以下の経路にだけ使います。長い線を投影の曲がりに沿わせるための、適応的な分割です。<code>pjsvg:eps</code> が 0.001 より大きいと、線が投影した曲線に十分近くなるまで、区間を経度と緯度での中点で分けることを繰り返します。分けた位置ごとに、その点を投影した点を加えます。十分近い区間は直線のままで、点を加えません。区間を分けるのは、十分近くないとき、つまり投影した中点と、投影した両端の中点との距離の 2 乗（<code>dx² + dy²</code>。出力の単位）が <code>eps</code> より大きいときです。<code>eps</code> と比べるのは距離の 2 乗であることに注意してください。0.001 以下なら点を加えません。</p>
+
+<h3 id="eps-depth"><code>pjsvg:eps-depth</code></h3>
+<pre><code>&lt;path pjsvg:eps="0.5" pjsvg:eps-depth="8" pjsvg:points="-40,10 -20,10"/&gt;</code></pre>
+<p><code>pjsvg:eps</code> と同じ要素に書きます。分割の深さの上限で、0 から 64 の整数です。既定は 32 です。元の区間の深さを 0 とし、分けた半分は 1 つ深くなり、上限の深さの区間は分けません。滑らかな投影では 1 段ごとにずれがおよそ 1/16 になるので、既定の上限には達しません。地図の端のように、区間の途中で投影が飛ぶ所では、分けても飛びが無くならないので、上限の深さまで飛ぶ位置に向かって点を加え、その後は <code>pjsvg:eps</code> が無い場合と同じく 1 本の線分が地図を横切ります。0 なら区間を分けません。不正な値は、<code>pjsvg:eps</code> が無くても誤りです（<code>Invalid 'eps-depth' value: '…'</code>、終了コード 2）。</p>
+
 <h3 id="precision"><code>pjsvg:precision</code></h3>
 <pre><code>&lt;svg xmlns="http://www.w3.org/2000/svg" xmlns:pjsvg="https://pjsvg.net/2021/pjsvg" pjsvg:precision="1"&gt;</code></pre>
 <p>ルート要素にだけ書きます。出力するすべての座標の小数点以下の桁数で、0 から 12 の整数です。既定は 3 です。不正な値は誤りです（<code>Invalid precision: '…'</code>、終了コード 1）。<code>pjsvg:eps</code> と <code>spline(shortlines)</code> の長さには影響しません。</p>
@@ -523,6 +531,14 @@
 <p><code>g</code> に <code>pjsvg:geodata</code> とともに指定します。点を投影できないときの扱いを、<code>fail</code> か <code>skip</code> で指示します。<code>fail</code>（既定）はエラーで止まります。<code>skip</code> は、その線、その面の全体（どれかのリングが失敗したとき）、その点を描かずに、警告を出します:</p>
 <pre><code>Warning: geodata 'world': /features/12/geometry/coordinates/0: failed to project; skipped</code></pre>
 <p><code>pjsvg:clip</code> を正しく書けば失敗しません。<code>skip</code> は安全策です。</p>
+
+<h3 id="generated-attr"><code>pjsvg:generated</code></h3>
+<pre><code>&lt;g pjsvg:generated="geodata"&gt; … &lt;/g&gt;</code></pre>
+<p>pjsvg が書く属性で、手では書きません。<code>pjsvg:geodata</code> を持つ <code>g</code> の最後の子として pjsvg が加える、描いた要素の入れ物の目印です（<a href="#generated">生成する要素</a>）。値はいつも <code>geodata</code> で、接頭辞はその <code>g</code> の <code>pjsvg:geodata</code> 属性の接頭辞と同じです。</p>
+<ul>
+<li>文書をもう一度処理すると、その <code>g</code> の直接の子のうち <code>pjsvg:generated</code> を持つ要素（値は問いません）をすべて取り除いてから、データを描き直します。そこに置く自分の要素には、この属性を書かないでください。</li>
+<li><a href="#strip-geodata"><code>--strip-geodata</code></a> は、この属性を取り除き、入れ物と描いた要素は残します。</li>
+</ul>
 </main>
 <footer class="site">
 <p>pjsvg は <a href="https://github.com/pjsvg/pjsvg/blob/main/LICENSE">MIT ライセンス</a>のフリーソフトウェアです。ソースと配布: <a href="https://github.com/pjsvg/pjsvg">github.com/pjsvg/pjsvg</a>。</p>
