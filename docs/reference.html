@@ -29,6 +29,7 @@
 <li><a href="#projecting">Projecting objects</a></li>
 <li><a href="#interpolation">Path interpolation</a></li>
 <li><a href="#generated">Generated elements</a></li>
+<li><a href="#cutting">Cutting and clipping GeoJSON</a></li>
 <li><a href="#strip-geodata">--strip-geodata</a></li>
 </ul></li>
 <li><a href="#elements">pjsvg elements and attributes</a><ul>
@@ -40,6 +41,10 @@
 <li><a href="#geodata">pjsvg:geodata (element)</a></li>
 <li><a href="#geodata-attr">pjsvg:geodata (attribute)</a></li>
 <li><a href="#match">pjsvg:match</a></li>
+<li><a href="#seam">pjsvg:seam</a></li>
+<li><a href="#clip">pjsvg:clip</a></li>
+<li><a href="#outline">pjsvg:outline</a></li>
+<li><a href="#on-error">pjsvg:on-error</a></li>
 </ul></li>
 </ul>
 
@@ -90,7 +95,7 @@
 
 <h4 id="crossing-180">Paths that cross 180°E/180°W</h4>
 <p>Longitudes are written from −180° to 180°, and <code>pjsvgp</code> projects coordinates as they are, without splitting paths. A path that crosses from 180°E to 180°W (for example, from 179°E to 179°W) is projected as two points at the opposite edges of a projection centred on 0°, and the line between them runs across the whole map.</p>
-<p>When the central meridian is moved with <code>lon_0</code>, the edge moves to the meridian 180° away from it. With <code>lon_0="10"</code>, for example, a path that crosses 170°W runs across the map, even if the data are split at 180°E/180°W. GeoJSON data are usually split at 180°E/180°W, so it is safer to keep the central meridian at 0° and move the picture with <code>pjsvg:translate</code>, in projections such as Mercator where the central meridian only shifts the map.</p>
+<p>When the central meridian is moved with <code>lon_0</code>, the edge moves to the meridian 180° away from it. With <code>lon_0="10"</code>, for example, a path that crosses 170°W runs across the map, even if the data are split at 180°E/180°W. For GeoJSON data, write <code>pjsvg:seam="auto"</code> on the <code>g</code>: lines and polygons are then cut at the edge of the map (see <a href="#cutting">Cutting and clipping GeoJSON</a>). <code>pjsvg:points</code> paths are not cut.</p>
 
 <h3 id="interpolation">Path interpolation</h3>
 <p><code>pjsvg:interpolate</code> and <code>pjsvg:eps</code> decide how the points of <code>pjsvg:points</code> are joined. On a <code>g</code> with <code>pjsvg:geodata</code>, they apply in the same way to every line and ring of the data.</p>
@@ -294,6 +299,105 @@
 <figcaption><a href="examples/geodata.svg">geodata.svg</a> → <a href="examples/geodata.out.svg">geodata.out.svg</a></figcaption>
 </figure>
 
+<h3 id="cutting">Cutting and clipping GeoJSON</h3>
+<p>Four attributes on a <code>g</code> with <code>pjsvg:geodata</code> help to draw world data in any projection. Without them, nothing changes.</p>
+<ul>
+<li><a href="#seam"><code>pjsvg:seam</code></a> cuts lines and polygons at the meridian opposite the central meridian, so that nothing runs across the map.</li>
+<li><a href="#clip"><code>pjsvg:clip</code></a> keeps only a lon/lat rectangle or a circle on the globe, before projecting. Use it for projections that show only part of the Earth, such as orthographic, or that grow without limit, such as Mercator near the poles.</li>
+<li><a href="#outline"><code>pjsvg:outline</code></a> also draws the outline of that area, for the sea or a frame.</li>
+<li><a href="#on-error"><code>pjsvg:on-error="skip"</code></a> leaves out what cannot be projected, with a warning, instead of failing.</li>
+</ul>
+<p>Cut and clipped parts become separate subpaths of the same <code>path</code>. Polygons use <code>fill-rule="evenodd"</code>, so their fill is right, but a stroke on a polygon is also drawn along the cuts. To draw coastlines, draw the polygons without a stroke, and lines separately.</p>
+
+<h4 id="example-seam">Example: a map centred on the Pacific</h4>
+<p>The same data are drawn twice with Robinson centred on 150°E. Above, without <code>pjsvg:seam</code>, the rectangle near Greenland and the red route cross 30°W, the edge of this map, and run across it. Below, <code>pjsvg:seam="auto"</code> cuts them at 30°W, and <code>pjsvg:outline</code> draws the sea.</p>
+<pre data-example="examples/seam.svg"><code>&lt;svg xmlns="http://www.w3.org/2000/svg" xmlns:pjsvg="https://pjsvg.net/2021/pjsvg"
+     width="400" height="420" viewBox="0 0 400 420" pjsvg:precision="1"&gt;
+  &lt;style&gt;
+    .ocean { fill: #ddf4ff; }
+    .land { fill: #8c959f; stroke: #57606a; stroke-width: 0.5; }
+    .route { fill: none; stroke: #d1242f; stroke-width: 2; }
+  &lt;/style&gt;
+  &lt;pjsvg:projection id="pacific"&gt;
+    &lt;pjsvg:proj4 proj="robin" lon_0="150" ellps="WGS84"/&gt;
+    &lt;pjsvg:scale x="0.0000115" y="-0.0000115"/&gt;
+    &lt;pjsvg:translate x="200" y="105"/&gt;
+  &lt;/pjsvg:projection&gt;
+  &lt;pjsvg:geodata id="islands"&gt;&lt;![CDATA[
+{"type": "FeatureCollection", "features": [
+  {"type": "Feature", "properties": {"kind": "land"},
+   "geometry": {"type": "Polygon", "coordinates":
+     [[[-55, 60], [-20, 60], [-20, 80], [-55, 80], [-55, 60]]]}},
+  {"type": "Feature", "properties": {"kind": "land"},
+   "geometry": {"type": "MultiPolygon", "coordinates": [
+     [[[170, -20], [180, -20], [180, -10], [170, -10], [170, -20]]],
+     [[[-180, -20], [-165, -20], [-165, -10], [-180, -10], [-180, -20]]]]}},
+  {"type": "Feature", "properties": {"kind": "route"},
+   "geometry": {"type": "LineString", "coordinates":
+     [[140, 35], [-160, 20], [-120, 35], [-75, 40], [-10, 50]]}}
+]}
+]]&gt;&lt;/pjsvg:geodata&gt;
+  &lt;!-- above: without pjsvg:seam --&gt;
+  &lt;g pjsvg:projection="pacific" pjsvg:geodata="islands"&gt;
+    &lt;pjsvg:match property="kind" value="land" class="land"/&gt;
+    &lt;pjsvg:match property="kind" value="route" class="route"/&gt;
+  &lt;/g&gt;
+  &lt;!-- below: cut at the meridian opposite lon_0 (150 + 180 = 330°, that is 30°W) --&gt;
+  &lt;g transform="translate(0 210)" pjsvg:projection="pacific" pjsvg:geodata="islands"
+     pjsvg:seam="auto" pjsvg:outline="ocean"&gt;
+    &lt;pjsvg:match property="kind" value="land" class="land"/&gt;
+    &lt;pjsvg:match property="kind" value="route" class="route"/&gt;
+  &lt;/g&gt;
+&lt;/svg&gt;</code></pre>
+<figure>
+<img src="examples/seam.out.svg" alt="Two Pacific-centred world maps. In the upper one a grey rectangle and a red line run across the map; in the lower one, on a blue sea, they are cut at the left and right edges">
+<figcaption><a href="examples/seam.svg">seam.svg</a> → <a href="examples/seam.out.svg">seam.out.svg</a></figcaption>
+</figure>
+
+<h4 id="example-clip">Example: the globe</h4>
+<p>Orthographic shows only the half of the Earth that faces the viewer, and points on the other side cannot be projected. <code>pjsvg:clip="circle(135,35,89.9)"</code> keeps only what lies within 89.9° of the centre of the projection, so the rectangle over South America disappears and the one near Arabia is cut at the horizon. The radius is a little less than 90°, because points exactly on the horizon may fail to project. The meridians and parallels are lines of the data.</p>
+<pre data-example="examples/clip.svg"><code>&lt;svg xmlns="http://www.w3.org/2000/svg" xmlns:pjsvg="https://pjsvg.net/2021/pjsvg"
+     width="400" height="400" viewBox="0 0 400 400" pjsvg:precision="1"&gt;
+  &lt;style&gt;
+    .ocean { fill: #ddf4ff; stroke: #57606a; }
+    .land { fill: #8c959f; stroke: #57606a; stroke-width: 0.5; }
+    .grid { fill: none; stroke: #0969da; stroke-width: 0.5; }
+  &lt;/style&gt;
+  &lt;pjsvg:projection id="globe"&gt;
+    &lt;pjsvg:proj4 proj="ortho" lat_0="35" lon_0="135" ellps="WGS84"/&gt;
+    &lt;pjsvg:scale x="0.00003" y="-0.00003"/&gt;
+    &lt;pjsvg:translate x="200" y="200"/&gt;
+  &lt;/pjsvg:projection&gt;
+  &lt;pjsvg:geodata id="shapes"&gt;&lt;![CDATA[
+{"type": "FeatureCollection", "features": [
+  {"type": "Feature", "properties": {"kind": "grid"},
+   "geometry": {"type": "MultiLineString", "coordinates": [
+     [[75, -90], [75, 90]], [[105, -90], [105, 90]], [[135, -90], [135, 90]],
+     [[165, -90], [165, 90]], [[-165, -90], [-165, 90]],
+     [[-180, 0], [0, 0], [180, 0]], [[-180, 30], [0, 30], [180, 30]],
+     [[-180, 60], [0, 60], [180, 60]]]}},
+  {"type": "Feature", "properties": {"kind": "land"},
+   "geometry": {"type": "Polygon", "coordinates":
+     [[[130, 30], [142, 34], [142, 42], [132, 36], [130, 30]]]}},
+  {"type": "Feature", "properties": {"kind": "land"},
+   "geometry": {"type": "Polygon", "coordinates":
+     [[[30, 0], [70, 0], [70, 40], [30, 40], [30, 0]]]}},
+  {"type": "Feature", "properties": {"kind": "land"},
+   "geometry": {"type": "Polygon", "coordinates":
+     [[[-70, -40], [-50, -40], [-50, 0], [-70, 0], [-70, -40]]]}}
+]}
+]]&gt;&lt;/pjsvg:geodata&gt;
+  &lt;g pjsvg:projection="globe" pjsvg:geodata="shapes"
+     pjsvg:clip="circle(135,35,89.9)" pjsvg:outline="ocean"&gt;
+    &lt;pjsvg:match property="kind" value="land" class="land"/&gt;
+    &lt;pjsvg:match property="kind" value="grid" class="grid"/&gt;
+  &lt;/g&gt;
+&lt;/svg&gt;</code></pre>
+<figure>
+<img src="examples/clip.out.svg" alt="An orthographic globe centred on Japan, with blue meridians and parallels, a small grey shape near Japan and a grey shape cut by the horizon on the left">
+<figcaption><a href="examples/clip.svg">clip.svg</a> → <a href="examples/clip.out.svg">clip.out.svg</a></figcaption>
+</figure>
+
 <h3 id="strip-geodata"><code>--strip-geodata</code></h3>
 <p>With this option, the output keeps the drawn elements but not the GeoJSON data and rules: <code>pjsvg:geodata</code> elements, the <code>pjsvg:geodata</code> attribute of <code>g</code> elements, <code>pjsvg:match</code> elements and <code>pjsvg:generated</code> attributes are removed. Projections and the other pjsvg attributes stay.</p>
 
@@ -373,7 +477,7 @@
 <pre><code>&lt;g pjsvg:projection="plain" pjsvg:geodata="town"&gt;
   &lt;pjsvg:match property="kind" value="road" class="road"/&gt;
 &lt;/g&gt;</code></pre>
-<p>On a <code>g</code> element: draw the data with this <code>id</code>. The data must be defined earlier in the document, and the <code>g</code> must have a current projection. <code>pjsvg:interpolate</code> and <code>pjsvg:eps</code> on the <code>g</code> apply to every line and ring. The <code>pjsvg:match</code> children choose the features and their classes; without any rule, all features except points are drawn without a class.</p>
+<p>On a <code>g</code> element: draw the data with this <code>id</code>. The data must be defined earlier in the document, and the <code>g</code> must have a current projection. <code>pjsvg:interpolate</code> and <code>pjsvg:eps</code> on the <code>g</code> apply to every line and ring; <a href="#seam"><code>pjsvg:seam</code></a>, <a href="#clip"><code>pjsvg:clip</code></a>, <a href="#outline"><code>pjsvg:outline</code></a> and <a href="#on-error"><code>pjsvg:on-error</code></a> cut, clip and outline the data. The <code>pjsvg:match</code> children choose the features and their classes; without any rule, all features except points are drawn without a class.</p>
 
 <h3 id="match"><code>pjsvg:match</code></h3>
 <p>A rule, as a direct child of a <code>g</code> with <code>pjsvg:geodata</code>. Rules may be nested.</p>
@@ -393,6 +497,44 @@
 <li>Classes are collected from the outermost matching rule to the innermost.</li>
 <li>Unknown attributes without a namespace, or text and other elements inside a rule, are errors (<code>Invalid match rule</code>).</li>
 </ul>
+<h3 id="seam"><code>pjsvg:seam</code></h3>
+<pre><code>&lt;g pjsvg:projection="pacific" pjsvg:geodata="world" pjsvg:seam="auto"&gt;</code></pre>
+<p>On a <code>g</code> with <code>pjsvg:geodata</code>: the longitude S where lines and polygons are cut. <code>auto</code> is the <code>lon_0</code> of the projection plus 180 (0 + 180 without <code>lon_0</code>); a number is a longitude in degrees.</p>
+<ul>
+<li>Longitudes of each line and ring are first joined, so that neighbouring points are never more than 180° apart. A line from 170° to −170° becomes 170° to 190°.</li>
+<li>Lines and rings are then cut wherever they cross S (or S ± 360), and each part is moved by a multiple of 360° into the range S − 360 to S. Points are moved in the same way.</li>
+<li>Points that end up on S are moved 10⁻⁹° inside, so that every part is drawn on its own side of the map.</li>
+<li>A ring that goes all the way round a pole, such as Antarctica not split at 180°, is closed through that pole.</li>
+<li>Because of the joining, an edge longer than 180° in longitude is taken the short way. A rectangle covering the whole world with only four corners disappears; give it points less than 180° apart, or use <a href="#outline"><code>pjsvg:outline</code></a>.</li>
+</ul>
+
+<h3 id="clip"><code>pjsvg:clip</code></h3>
+<pre><code>&lt;g … pjsvg:clip="box(-180,-80,180,80)"&gt;
+&lt;g … pjsvg:clip="circle(135,35,89.9)"&gt;</code></pre>
+<p>On a <code>g</code> with <code>pjsvg:geodata</code>: draw only what lies inside an area, cutting lines and polygons at its border before projecting. Points outside are not drawn.</p>
+<table>
+<tr><th>Value</th><th>Area</th></tr>
+<tr><td><code>box(west,south,east,north)</code></td><td>A rectangle in longitude and latitude. West must be less than east, south less than north, and latitudes between −90 and 90. With <code>pjsvg:seam</code>, longitudes are compared after they are moved.</td></tr>
+<tr><td><code>circle(lon,lat,radius)</code></td><td>The points within <code>radius</code> degrees (an angle at the centre of the Earth, on a sphere) of the centre. The radius must be greater than 0 and less than 180.</td></tr>
+</table>
+<ul>
+<li>Edges along the border get a point every 1°, so they follow the border after projecting. In a <code>circle</code>, every edge of the data is divided into steps of 1° or less.</li>
+<li>A polygon that contains the point opposite the centre of a <code>circle</code>, such as a rectangle covering the whole world, becomes the whole circle.</li>
+<li>Typical values: <code>circle(lon_0,lat_0,89.9)</code> for orthographic; <code>box(-180,-85,180,85)</code> for Mercator; <code>circle(0,90,90)</code> for the northern hemisphere around the North Pole.</li>
+</ul>
+
+<h3 id="outline"><code>pjsvg:outline</code></h3>
+<pre><code>&lt;g … pjsvg:clip="circle(135,35,89.9)" pjsvg:outline="ocean"&gt;</code></pre>
+<p>On a <code>g</code> with <code>pjsvg:geodata</code>: also draw the outline of the area as one polygon, <code>&lt;path class="ocean" fill-rule="evenodd" d="…"/&gt;</code>, before the features in the generated container. The value is the class and must not be empty.</p>
+<ul>
+<li>The outline is the circle of <code>circle</code>, the rectangle of <code>box</code>, the range S − 360 to S of <code>pjsvg:seam</code> by −90 to 90, or the whole world (−180 to 180 by −90 to 90), in this order of preference.</li>
+<li>It is drawn even if no feature is. To draw only an outline, use data without features: <code>{"type":"FeatureCollection","features":[]}</code>.</li>
+</ul>
+
+<h3 id="on-error"><code>pjsvg:on-error</code></h3>
+<p>On a <code>g</code> with <code>pjsvg:geodata</code>: what to do when a point cannot be projected. <code>fail</code> (the default) stops with an error. <code>skip</code> leaves out the line, the whole polygon (if any of its rings fails) or the point, and writes a warning:</p>
+<pre><code>Warning: geodata 'world': /features/12/geometry/coordinates/0: failed to project; skipped</code></pre>
+<p>With a correct <code>pjsvg:clip</code>, nothing fails; <code>skip</code> is a safety net.</p>
 </main>
 <footer class="site">
 <p>pjsvg is free software under the <a href="https://github.com/pjsvg/pjsvg/blob/main/LICENSE">MIT License</a>. Source and releases: <a href="https://github.com/pjsvg/pjsvg">github.com/pjsvg/pjsvg</a>.</p>

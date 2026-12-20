@@ -29,6 +29,7 @@
 <li><a href="#projecting">オブジェクトの投影</a></li>
 <li><a href="#interpolation">パスの補間</a></li>
 <li><a href="#generated">生成する要素</a></li>
+<li><a href="#cutting">GeoJSON の切れ目と範囲</a></li>
 <li><a href="#strip-geodata">--strip-geodata</a></li>
 </ul></li>
 <li><a href="#elements">pjsvg の要素・属性</a><ul>
@@ -40,6 +41,10 @@
 <li><a href="#geodata">pjsvg:geodata（要素）</a></li>
 <li><a href="#geodata-attr">pjsvg:geodata（属性）</a></li>
 <li><a href="#match">pjsvg:match</a></li>
+<li><a href="#seam">pjsvg:seam</a></li>
+<li><a href="#clip">pjsvg:clip</a></li>
+<li><a href="#outline">pjsvg:outline</a></li>
+<li><a href="#on-error">pjsvg:on-error</a></li>
 </ul></li>
 </ul>
 
@@ -90,7 +95,7 @@
 
 <h4 id="crossing-180">東経 180 度と西経 180 度の境をまたぐ経路</h4>
 <p>経度は −180 度から 180 度で書き、<code>pjsvgp</code> は経路を分けずに座標をそのまま投影します。東経 180 度と西経 180 度の境をまたぐ経路（例えば東経 179 度から西経 179 度へ）は、経度 0 度を中心とする図法では図の両端の 2 点に投影され、その間を結ぶ線が図全体を横切ります。</p>
-<p>中心の経線を <code>lon_0</code> で動かすと、端はその中心から 180 度離れた経線に移ります。例えば <code>lon_0="10"</code> では、データが東経 180 度と西経 180 度の境で分けてあっても、西経 170 度をまたぐ経路が図を横切ります。GeoJSON のデータはふつう東経 180 度と西経 180 度の境で分けてあるので、メルカトル図法のように中心の経線を変えても図が平行に動くだけの図法では、中心の経線を 0 度のままにし、図の位置は <code>pjsvg:translate</code> で動かすのが安全です。</p>
+<p>中心の経線を <code>lon_0</code> で動かすと、端はその中心から 180 度離れた経線に移ります。例えば <code>lon_0="10"</code> では、データが東経 180 度と西経 180 度の境で分けてあっても、西経 170 度をまたぐ経路が図を横切ります。GeoJSON のデータでは、<code>g</code> に <code>pjsvg:seam="auto"</code> を書くと、線と面を図の端で切ります（<a href="#cutting">GeoJSON の切れ目と範囲</a>）。<code>pjsvg:points</code> の経路は切りません。</p>
 
 <h3 id="interpolation">パスの補間</h3>
 <p><code>pjsvg:interpolate</code> と <code>pjsvg:eps</code> は、<code>pjsvg:points</code> の点をどう結ぶかを決めます。<code>pjsvg:geodata</code> を持つ <code>g</code> に書くと、データのすべての線とリングに同じように適用します。</p>
@@ -294,6 +299,105 @@
 <figcaption><a href="../examples/geodata.svg">geodata.svg</a> → <a href="../examples/geodata.out.svg">geodata.out.svg</a></figcaption>
 </figure>
 
+<h3 id="cutting">GeoJSON の切れ目と範囲</h3>
+<p><code>pjsvg:geodata</code> を持つ <code>g</code> に次の 4 つの属性を書くと、世界のデータをいろいろな図法で描きやすくなります。書かなければ、何も変わりません。</p>
+<ul>
+<li><a href="#seam"><code>pjsvg:seam</code></a>: 中心の経線の反対側の経線で線と面を切り、図を横切る線が出ないようにします。</li>
+<li><a href="#clip"><code>pjsvg:clip</code></a>: 経度・緯度の矩形か、地球の上の円の中だけを、投影の前に残します。正射図法のように地球の一部しか描けない図法や、極の近くのメルカトル図法のように限りなく大きくなる図法に使います。</li>
+<li><a href="#outline"><code>pjsvg:outline</code></a>: その範囲の外形も描きます。海や枠に使います。</li>
+<li><a href="#on-error"><code>pjsvg:on-error="skip"</code></a>: 投影できないものを、失敗にせず、警告を出して飛ばします。</li>
+</ul>
+<p>切った部分は、同じ <code>path</code> の別のサブパスになります。面は <code>fill-rule="evenodd"</code> なので塗りは正しくなりますが、面に線（<code>stroke</code>）を引くと、切った所にも線が出ます。海岸線を描くときは、面は線なしで塗り、線は別に描きます。</p>
+
+<h4 id="example-seam">例: 太平洋を中心にした地図</h4>
+<p>同じデータを、東経 150 度を中心にしたロビンソン図法で 2 回描きます。上は <code>pjsvg:seam</code> が無いので、グリーンランドの近くの矩形と赤い航路が、この図の端である西経 30 度をまたいで図を横切ります。下は <code>pjsvg:seam="auto"</code> で西経 30 度で切り、<code>pjsvg:outline</code> で海を描きます。</p>
+<pre data-example="../examples/seam.svg"><code>&lt;svg xmlns="http://www.w3.org/2000/svg" xmlns:pjsvg="https://pjsvg.net/2021/pjsvg"
+     width="400" height="420" viewBox="0 0 400 420" pjsvg:precision="1"&gt;
+  &lt;style&gt;
+    .ocean { fill: #ddf4ff; }
+    .land { fill: #8c959f; stroke: #57606a; stroke-width: 0.5; }
+    .route { fill: none; stroke: #d1242f; stroke-width: 2; }
+  &lt;/style&gt;
+  &lt;pjsvg:projection id="pacific"&gt;
+    &lt;pjsvg:proj4 proj="robin" lon_0="150" ellps="WGS84"/&gt;
+    &lt;pjsvg:scale x="0.0000115" y="-0.0000115"/&gt;
+    &lt;pjsvg:translate x="200" y="105"/&gt;
+  &lt;/pjsvg:projection&gt;
+  &lt;pjsvg:geodata id="islands"&gt;&lt;![CDATA[
+{"type": "FeatureCollection", "features": [
+  {"type": "Feature", "properties": {"kind": "land"},
+   "geometry": {"type": "Polygon", "coordinates":
+     [[[-55, 60], [-20, 60], [-20, 80], [-55, 80], [-55, 60]]]}},
+  {"type": "Feature", "properties": {"kind": "land"},
+   "geometry": {"type": "MultiPolygon", "coordinates": [
+     [[[170, -20], [180, -20], [180, -10], [170, -10], [170, -20]]],
+     [[[-180, -20], [-165, -20], [-165, -10], [-180, -10], [-180, -20]]]]}},
+  {"type": "Feature", "properties": {"kind": "route"},
+   "geometry": {"type": "LineString", "coordinates":
+     [[140, 35], [-160, 20], [-120, 35], [-75, 40], [-10, 50]]}}
+]}
+]]&gt;&lt;/pjsvg:geodata&gt;
+  &lt;!-- above: without pjsvg:seam --&gt;
+  &lt;g pjsvg:projection="pacific" pjsvg:geodata="islands"&gt;
+    &lt;pjsvg:match property="kind" value="land" class="land"/&gt;
+    &lt;pjsvg:match property="kind" value="route" class="route"/&gt;
+  &lt;/g&gt;
+  &lt;!-- below: cut at the meridian opposite lon_0 (150 + 180 = 330°, that is 30°W) --&gt;
+  &lt;g transform="translate(0 210)" pjsvg:projection="pacific" pjsvg:geodata="islands"
+     pjsvg:seam="auto" pjsvg:outline="ocean"&gt;
+    &lt;pjsvg:match property="kind" value="land" class="land"/&gt;
+    &lt;pjsvg:match property="kind" value="route" class="route"/&gt;
+  &lt;/g&gt;
+&lt;/svg&gt;</code></pre>
+<figure>
+<img src="../examples/seam.out.svg" alt="太平洋を中心にした 2 つの世界地図。上では灰色の矩形と赤い線が図を横切り、下では青い海の上で、それらが左右の端で切れている">
+<figcaption><a href="../examples/seam.svg">seam.svg</a> → <a href="../examples/seam.out.svg">seam.out.svg</a></figcaption>
+</figure>
+
+<h4 id="example-clip">例: 地球儀</h4>
+<p>正射図法は、見る側を向いた地球の半分だけを描き、裏側の点は投影できません。<code>pjsvg:clip="circle(135,35,89.9)"</code> で、図法の中心から 89.9 度以内だけを残すので、南アメリカの上の矩形は消え、アラビアの近くの矩形は地平線で切れます。半径を 90 度より少し小さくするのは、ちょうど地平線の上の点が投影できないことがあるためです。経線と緯線は、データの線です。</p>
+<pre data-example="../examples/clip.svg"><code>&lt;svg xmlns="http://www.w3.org/2000/svg" xmlns:pjsvg="https://pjsvg.net/2021/pjsvg"
+     width="400" height="400" viewBox="0 0 400 400" pjsvg:precision="1"&gt;
+  &lt;style&gt;
+    .ocean { fill: #ddf4ff; stroke: #57606a; }
+    .land { fill: #8c959f; stroke: #57606a; stroke-width: 0.5; }
+    .grid { fill: none; stroke: #0969da; stroke-width: 0.5; }
+  &lt;/style&gt;
+  &lt;pjsvg:projection id="globe"&gt;
+    &lt;pjsvg:proj4 proj="ortho" lat_0="35" lon_0="135" ellps="WGS84"/&gt;
+    &lt;pjsvg:scale x="0.00003" y="-0.00003"/&gt;
+    &lt;pjsvg:translate x="200" y="200"/&gt;
+  &lt;/pjsvg:projection&gt;
+  &lt;pjsvg:geodata id="shapes"&gt;&lt;![CDATA[
+{"type": "FeatureCollection", "features": [
+  {"type": "Feature", "properties": {"kind": "grid"},
+   "geometry": {"type": "MultiLineString", "coordinates": [
+     [[75, -90], [75, 90]], [[105, -90], [105, 90]], [[135, -90], [135, 90]],
+     [[165, -90], [165, 90]], [[-165, -90], [-165, 90]],
+     [[-180, 0], [0, 0], [180, 0]], [[-180, 30], [0, 30], [180, 30]],
+     [[-180, 60], [0, 60], [180, 60]]]}},
+  {"type": "Feature", "properties": {"kind": "land"},
+   "geometry": {"type": "Polygon", "coordinates":
+     [[[130, 30], [142, 34], [142, 42], [132, 36], [130, 30]]]}},
+  {"type": "Feature", "properties": {"kind": "land"},
+   "geometry": {"type": "Polygon", "coordinates":
+     [[[30, 0], [70, 0], [70, 40], [30, 40], [30, 0]]]}},
+  {"type": "Feature", "properties": {"kind": "land"},
+   "geometry": {"type": "Polygon", "coordinates":
+     [[[-70, -40], [-50, -40], [-50, 0], [-70, 0], [-70, -40]]]}}
+]}
+]]&gt;&lt;/pjsvg:geodata&gt;
+  &lt;g pjsvg:projection="globe" pjsvg:geodata="shapes"
+     pjsvg:clip="circle(135,35,89.9)" pjsvg:outline="ocean"&gt;
+    &lt;pjsvg:match property="kind" value="land" class="land"/&gt;
+    &lt;pjsvg:match property="kind" value="grid" class="grid"/&gt;
+  &lt;/g&gt;
+&lt;/svg&gt;</code></pre>
+<figure>
+<img src="../examples/clip.out.svg" alt="日本を中心にした正射図法の地球儀。青い経線と緯線、日本の近くの小さな灰色の形、左の地平線で切れた灰色の形">
+<figcaption><a href="../examples/clip.svg">clip.svg</a> → <a href="../examples/clip.out.svg">clip.out.svg</a></figcaption>
+</figure>
+
 <h3 id="strip-geodata"><code>--strip-geodata</code></h3>
 <p>このオプションを付けると、出力に描いた要素を残し、GeoJSON のデータと規則を残しません。<code>pjsvg:geodata</code> 要素、<code>g</code> 要素の <code>pjsvg:geodata</code> 属性、<code>pjsvg:match</code> 要素、<code>pjsvg:generated</code> 属性を取り除きます。投影とそのほかの pjsvg の属性は残ります。</p>
 
@@ -373,7 +477,7 @@
 <pre><code>&lt;g pjsvg:projection="plain" pjsvg:geodata="town"&gt;
   &lt;pjsvg:match property="kind" value="road" class="road"/&gt;
 &lt;/g&gt;</code></pre>
-<p><code>g</code> 要素に書きます。この <code>id</code> のデータを描きます。データは文書のそれより前で定義し、<code>g</code> には現在の投影が必要です。<code>g</code> の <code>pjsvg:interpolate</code> と <code>pjsvg:eps</code> は、すべての線とリングに適用します。子の <code>pjsvg:match</code> で、描く地物とそのクラスを選びます。規則が 1 つも無ければ、点を除くすべての地物をクラスなしで描きます。</p>
+<p><code>g</code> 要素に書きます。この <code>id</code> のデータを描きます。データは文書のそれより前で定義し、<code>g</code> には現在の投影が必要です。<code>g</code> の <code>pjsvg:interpolate</code> と <code>pjsvg:eps</code> は、すべての線とリングに適用します。<a href="#seam"><code>pjsvg:seam</code></a>、<a href="#clip"><code>pjsvg:clip</code></a>、<a href="#outline"><code>pjsvg:outline</code></a>、<a href="#on-error"><code>pjsvg:on-error</code></a> で、データを切り、範囲で切り取り、外形を描きます。子の <code>pjsvg:match</code> で、描く地物とそのクラスを選びます。規則が 1 つも無ければ、点を除くすべての地物をクラスなしで描きます。</p>
 
 <h3 id="match"><code>pjsvg:match</code></h3>
 <p>規則です。<code>pjsvg:geodata</code> を持つ <code>g</code> の直接の子に書きます。規則は入れ子にできます。</p>
@@ -393,6 +497,44 @@
 <li>クラスは、一致した規則の外側から内側の順に集めます。</li>
 <li>名前空間の無い未知の属性や、規則の中のテキストやほかの要素は誤りです（<code>Invalid match rule</code>）。</li>
 </ul>
+<h3 id="seam"><code>pjsvg:seam</code></h3>
+<pre><code>&lt;g pjsvg:projection="pacific" pjsvg:geodata="world" pjsvg:seam="auto"&gt;</code></pre>
+<p><code>pjsvg:geodata</code> を持つ <code>g</code> に書きます。線と面を切る経度 S です。<code>auto</code> は投影の <code>lon_0</code> に 180 を足した値（<code>lon_0</code> が無ければ 0 + 180）、数値は経度（度）です。</p>
+<ul>
+<li>まず、線とリングの経度を、隣どうしの点が 180 度より離れないようにつなぎます。170 度から −170 度への線は、170 度から 190 度になります。</li>
+<li>次に、S（または S ± 360）をまたぐ所で線とリングを切り、部分ごとに 360 度の倍数だけずらして、S − 360 から S の範囲に入れます。点も同じようにずらします。</li>
+<li>ちょうど S に来た点は 10⁻⁹ 度だけ内側に寄せ、どの部分も図のそれぞれの側に描かれるようにします。</li>
+<li>極の周りを 1 周するリング（180 度で分けていない南極大陸など）は、その極を通して閉じます。</li>
+<li>経度をつなぐため、経度の差が 180 度を超える辺は、反対向きの短い辺になります。4 つの角だけで世界の全体を覆う矩形は消えます。間の点を 180 度未満の間隔で置くか、<a href="#outline"><code>pjsvg:outline</code></a> を使ってください。</li>
+</ul>
+
+<h3 id="clip"><code>pjsvg:clip</code></h3>
+<pre><code>&lt;g … pjsvg:clip="box(-180,-80,180,80)"&gt;
+&lt;g … pjsvg:clip="circle(135,35,89.9)"&gt;</code></pre>
+<p><code>pjsvg:geodata</code> を持つ <code>g</code> に書きます。範囲の中だけを描きます。線と面は、投影の前に範囲の境界で切ります。範囲の外の点は描きません。</p>
+<table>
+<tr><th>値</th><th>範囲</th></tr>
+<tr><td><code>box(西,南,東,北)</code></td><td>経度・緯度の矩形。西は東より小さく、南は北より小さく、緯度は −90〜90。<code>pjsvg:seam</code> があれば、ずらした後の経度で比べます。</td></tr>
+<tr><td><code>circle(経度,緯度,半径)</code></td><td>中心から <code>半径</code> 度（地球の中心から見た角度。地球は球とする）以内の点。半径は 0 より大きく 180 未満。</td></tr>
+</table>
+<ul>
+<li>境界に沿う辺には 1 度ごとに点を補うので、投影した後も境界に沿います。<code>circle</code> では、データのすべての辺を 1 度以下の間隔に分けます。</li>
+<li><code>circle</code> の中心の真裏の点を含む面（世界の全体を覆う矩形など）は、円の全体になります。</li>
+<li>よく使う値: 正射図法は <code>circle(lon_0,lat_0,89.9)</code>、メルカトル図法は <code>box(-180,-85,180,85)</code>、北極を中心にした北半球は <code>circle(0,90,90)</code>。</li>
+</ul>
+
+<h3 id="outline"><code>pjsvg:outline</code></h3>
+<pre><code>&lt;g … pjsvg:clip="circle(135,35,89.9)" pjsvg:outline="ocean"&gt;</code></pre>
+<p><code>pjsvg:geodata</code> を持つ <code>g</code> に書きます。範囲の外形を 1 つの面 <code>&lt;path class="ocean" fill-rule="evenodd" d="…"/&gt;</code> として、生成する入れ物の中の地物より前に描きます。値はクラスで、空にはできません。</p>
+<ul>
+<li>外形は、<code>circle</code> の円、<code>box</code> の矩形、<code>pjsvg:seam</code> の S − 360〜S と −90〜90 の矩形、世界の全体（−180〜180 と −90〜90）の、この順で最初にあるものです。</li>
+<li>地物を 1 つも描かなくても描きます。外形だけを描くときは、地物の無いデータ <code>{"type":"FeatureCollection","features":[]}</code> を使います。</li>
+</ul>
+
+<h3 id="on-error"><code>pjsvg:on-error</code></h3>
+<p><code>pjsvg:geodata</code> を持つ <code>g</code> に書きます。点を投影できないときの扱いです。<code>fail</code>（既定）はエラーで止まります。<code>skip</code> は、その線、その面の全体（どれかのリングが失敗したとき）、その点を描かずに、警告を出します:</p>
+<pre><code>Warning: geodata 'world': /features/12/geometry/coordinates/0: failed to project; skipped</code></pre>
+<p><code>pjsvg:clip</code> を正しく書けば失敗しません。<code>skip</code> は安全策です。</p>
 </main>
 <footer class="site">
 <p>pjsvg は <a href="https://github.com/pjsvg/pjsvg/blob/main/LICENSE">MIT ライセンス</a>のフリーソフトウェアです。ソースと配布: <a href="https://github.com/pjsvg/pjsvg">github.com/pjsvg/pjsvg</a>。</p>

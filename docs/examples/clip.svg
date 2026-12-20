@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:pjsvg="https://pjsvg.net/2021/pjsvg"
+     width="400" height="400" viewBox="0 0 400 400" pjsvg:precision="1">
+  <style>
+    .ocean { fill: #ddf4ff; stroke: #57606a; }
+    .land { fill: #8c959f; stroke: #57606a; stroke-width: 0.5; }
+    .grid { fill: none; stroke: #0969da; stroke-width: 0.5; }
+  </style>
+  <pjsvg:projection id="globe">
+    <pjsvg:proj4 proj="ortho" lat_0="35" lon_0="135" ellps="WGS84"/>
+    <pjsvg:scale x="0.00003" y="-0.00003"/>
+    <pjsvg:translate x="200" y="200"/>
+  </pjsvg:projection>
+  <pjsvg:geodata id="shapes"><![CDATA[
+{"type": "FeatureCollection", "features": [
+  {"type": "Feature", "properties": {"kind": "grid"},
+   "geometry": {"type": "MultiLineString", "coordinates": [
+     [[75, -90], [75, 90]], [[105, -90], [105, 90]], [[135, -90], [135, 90]],
+     [[165, -90], [165, 90]], [[-165, -90], [-165, 90]],
+     [[-180, 0], [0, 0], [180, 0]], [[-180, 30], [0, 30], [180, 30]],
+     [[-180, 60], [0, 60], [180, 60]]]}},
+  {"type": "Feature", "properties": {"kind": "land"},
+   "geometry": {"type": "Polygon", "coordinates":
+     [[[130, 30], [142, 34], [142, 42], [132, 36], [130, 30]]]}},
+  {"type": "Feature", "properties": {"kind": "land"},
+   "geometry": {"type": "Polygon", "coordinates":
+     [[[30, 0], [70, 0], [70, 40], [30, 40], [30, 0]]]}},
+  {"type": "Feature", "properties": {"kind": "land"},
+   "geometry": {"type": "Polygon", "coordinates":
+     [[[-70, -40], [-50, -40], [-50, 0], [-70, 0], [-70, -40]]]}}
+]}
+]]></pjsvg:geodata>
+  <g pjsvg:projection="globe" pjsvg:geodata="shapes"
+     pjsvg:clip="circle(135,35,89.9)" pjsvg:outline="ocean">
+    <pjsvg:match property="kind" value="land" class="land"/>
+    <pjsvg:match property="kind" value="grid" class="grid"/>
+  </g>
+</svg>
