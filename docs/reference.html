@@ -482,11 +482,11 @@
 </ul>
 <h3 id="seam"><code>pjsvg:seam</code></h3>
 <pre><code>&lt;g pjsvg:projection="pacific" pjsvg:geodata="world" pjsvg:seam="auto"&gt;</code></pre>
-<p>Given on a <code>g</code> together with <code>pjsvg:geodata</code>. It names the meridian where lines and polygons are cut, by its longitude S in degrees. Instead of a number, <code>auto</code> can be given: the <code>lon_0</code> of the projection plus 180 (180 without <code>lon_0</code>).</p>
+<p>Given on a <code>g</code> together with <code>pjsvg:geodata</code>. It names the meridian where lines and polygons are cut, by its longitude <var>λ</var><sub>s</sub> in degrees. Instead of a number, <code>auto</code> can be given: the <code>lon_0</code> of the projection plus 180 (180 without <code>lon_0</code>).</p>
 <ul>
 <li>Longitudes of each line and ring are first joined, so that neighbouring points are never more than 180° apart. A line from 170° to −170° becomes 170° to 190°.</li>
-<li>Lines and rings are then cut wherever they cross S (or S ± 360), and each part is moved by a multiple of 360° into the range S − 360 to S. Points are moved in the same way.</li>
-<li>Points that end up on S are moved 10⁻⁹° inside, so that every part is drawn on its own side of the map.</li>
+<li>Lines and rings are then cut wherever they cross <var>λ</var><sub>s</sub> (or <var>λ</var><sub>s</sub> ± 360), and each part is moved by a multiple of 360° into the range <var>λ</var><sub>s</sub> − 360 to <var>λ</var><sub>s</sub>. Points are moved in the same way.</li>
+<li>Points that end up on <var>λ</var><sub>s</sub> are moved 10⁻⁹° inside, so that every part is drawn on its own side of the map.</li>
 <li>A ring that goes all the way round a pole, such as Antarctica not split at 180°, is closed through that pole.</li>
 <li>Because of the joining, an edge longer than 180° in longitude is taken the short way. A rectangle covering the whole world with only four corners disappears; give it points less than 180° apart, or use <a href="#outline"><code>pjsvg:outline</code></a>.</li>
 </ul>
@@ -510,7 +510,7 @@
 <pre><code>&lt;g … pjsvg:clip="circle(135,35,89.9)" pjsvg:outline="ocean"&gt;</code></pre>
 <p>Given on a <code>g</code> together with <code>pjsvg:geodata</code>. It names the class of the outline of the area (it must not be empty). The outline is drawn as one polygon, <code>&lt;path class="ocean" fill-rule="evenodd" d="…"/&gt;</code>, before the features in the generated container.</p>
 <ul>
-<li>The outline is the circle of <code>circle</code>, the rectangle of <code>box</code>, the range S − 360 to S of <code>pjsvg:seam</code> by −90 to 90, or the whole world (−180 to 180 by −90 to 90), in this order of preference.</li>
+<li>The outline is the circle of <code>circle</code>, the rectangle of <code>box</code>, the range <var>λ</var><sub>s</sub> − 360 to <var>λ</var><sub>s</sub> of <code>pjsvg:seam</code> by −90 to 90, or the whole world (−180 to 180 by −90 to 90), in this order of preference.</li>
 <li>It is drawn even if no feature is. To draw only an outline, use data without features: <code>{"type":"FeatureCollection","features":[]}</code>.</li>
 </ul>
 

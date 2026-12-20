@@ -482,11 +482,11 @@
 </ul>
 <h3 id="seam"><code>pjsvg:seam</code></h3>
 <pre><code>&lt;g pjsvg:projection="pacific" pjsvg:geodata="world" pjsvg:seam="auto"&gt;</code></pre>
-<p><code>g</code> に <code>pjsvg:geodata</code> とともに指定します。線と面を切る経線を、その経度 S（度）で指示します。数値のほかに <code>auto</code> を指定でき、投影の <code>lon_0</code> に 180 を足した経度（<code>lon_0</code> が無ければ 180）を表します。</p>
+<p><code>g</code> に <code>pjsvg:geodata</code> とともに指定します。線と面を切る経線を、その経度 <var>λ</var><sub>s</sub>（度）で指示します。数値のほかに <code>auto</code> を指定でき、投影の <code>lon_0</code> に 180 を足した経度（<code>lon_0</code> が無ければ 180）を表します。</p>
 <ul>
 <li>まず、線とリングの経度を、隣どうしの点が 180 度より離れないようにつなぎます。170 度から −170 度への線は、170 度から 190 度になります。</li>
-<li>次に、S（または S ± 360）をまたぐ所で線とリングを切り、部分ごとに 360 度の倍数だけずらして、S − 360 から S の範囲に入れます。点も同じようにずらします。</li>
-<li>ちょうど S に来た点は 10⁻⁹ 度だけ内側に寄せ、どの部分も図のそれぞれの側に描かれるようにします。</li>
+<li>次に、<var>λ</var><sub>s</sub>（または <var>λ</var><sub>s</sub> ± 360）をまたぐ所で線とリングを切り、部分ごとに 360 度の倍数だけずらして、<var>λ</var><sub>s</sub> − 360 から <var>λ</var><sub>s</sub> の範囲に入れます。点も同じようにずらします。</li>
+<li>ちょうど <var>λ</var><sub>s</sub> に来た点は 10⁻⁹ 度だけ内側に寄せ、どの部分も図のそれぞれの側に描かれるようにします。</li>
 <li>極の周りを 1 周するリング（180 度で分けていない南極大陸など）は、その極を通して閉じます。</li>
 <li>経度をつなぐため、経度の差が 180 度を超える辺は、反対向きの短い辺になります。4 つの角だけで世界の全体を覆う矩形は消えます。間の点を 180 度未満の間隔で置くか、<a href="#outline"><code>pjsvg:outline</code></a> を使ってください。</li>
 </ul>
@@ -510,7 +510,7 @@
 <pre><code>&lt;g … pjsvg:clip="circle(135,35,89.9)" pjsvg:outline="ocean"&gt;</code></pre>
 <p><code>g</code> に <code>pjsvg:geodata</code> とともに指定します。範囲の外形に付けるクラスを指示します（空にはできません）。外形は 1 つの面 <code>&lt;path class="ocean" fill-rule="evenodd" d="…"/&gt;</code> として、生成する入れ物の中の地物より前に描きます。</p>
 <ul>
-<li>外形は、<code>circle</code> の円、<code>box</code> の矩形、<code>pjsvg:seam</code> の S − 360〜S と −90〜90 の矩形、世界の全体（−180〜180 と −90〜90）の、この順で最初にあるものです。</li>
+<li>外形は、<code>circle</code> の円、<code>box</code> の矩形、<code>pjsvg:seam</code> の <var>λ</var><sub>s</sub> − 360〜<var>λ</var><sub>s</sub> と −90〜90 の矩形、世界の全体（−180〜180 と −90〜90）の、この順で最初にあるものです。</li>
 <li>地物を 1 つも描かなくても描きます。外形だけを描くときは、地物の無いデータ <code>{"type":"FeatureCollection","features":[]}</code> を使います。</li>
 </ul>
 
