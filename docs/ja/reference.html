@@ -310,91 +310,74 @@
 <p>切った部分は、同じ <code>path</code> の別のサブパスになります。面は <code>fill-rule="evenodd"</code> なので塗りは正しくなりますが、面に線（<code>stroke</code>）を引くと、切った所にも線が出ます。海岸線を描くときは、面は線なしで塗り、線は別に描きます。</p>
 
 <h4 id="example-seam">例: 太平洋を中心にした地図</h4>
-<p>同じデータを、東経 150 度を中心にしたロビンソン図法で 2 回描きます。上は <code>pjsvg:seam</code> が無いので、グリーンランドの近くの矩形と赤い航路が、この図の端である西経 30 度をまたいで図を横切ります。下は <code>pjsvg:seam="auto"</code> で西経 30 度で切り、<code>pjsvg:outline</code> で海を描きます。</p>
+<p><code>world.geo.json</code> の国々と、東京からホノルル、ロサンゼルス、ニューヨークを経てロンドンへ向かう赤い航路を、東経 150 度を中心にしたロビンソン図法で 2 回描きます。この図の端は西経 30 度です。上は <code>pjsvg:seam</code> が無いので、グリーンランド、南極大陸、ニューヨークからロンドンへの航路が西経 30 度をまたいで図を横切ります。下は <code>pjsvg:seam="auto"</code> で西経 30 度で切り、<code>pjsvg:outline</code> で海を描きます。属性は <code>pjsvg:geodata</code> を持つ <code>g</code> ごとに書きます（祖先からは受け継ぎません）。</p>
 <pre data-example="../examples/seam.svg"><code>&lt;svg xmlns="http://www.w3.org/2000/svg" xmlns:pjsvg="https://pjsvg.net/2021/pjsvg"
      width="400" height="420" viewBox="0 0 400 420" pjsvg:precision="1"&gt;
   &lt;style&gt;
     .ocean { fill: #ddf4ff; }
-    .land { fill: #8c959f; stroke: #57606a; stroke-width: 0.5; }
-    .route { fill: none; stroke: #d1242f; stroke-width: 2; }
+    .land { fill: #c8e6c9; stroke: #57606a; stroke-width: 0.3; }
+    .route { fill: none; stroke: #d1242f; stroke-width: 1.5; }
   &lt;/style&gt;
   &lt;pjsvg:projection id="pacific"&gt;
     &lt;pjsvg:proj4 proj="robin" lon_0="150" ellps="WGS84"/&gt;
     &lt;pjsvg:scale x="0.0000115" y="-0.0000115"/&gt;
     &lt;pjsvg:translate x="200" y="105"/&gt;
   &lt;/pjsvg:projection&gt;
-  &lt;pjsvg:geodata id="islands"&gt;&lt;![CDATA[
-{"type": "FeatureCollection", "features": [
-  {"type": "Feature", "properties": {"kind": "land"},
-   "geometry": {"type": "Polygon", "coordinates":
-     [[[-55, 60], [-20, 60], [-20, 80], [-55, 80], [-55, 60]]]}},
-  {"type": "Feature", "properties": {"kind": "land"},
-   "geometry": {"type": "MultiPolygon", "coordinates": [
-     [[[170, -20], [180, -20], [180, -10], [170, -10], [170, -20]]],
-     [[[-180, -20], [-165, -20], [-165, -10], [-180, -10], [-180, -20]]]]}},
-  {"type": "Feature", "properties": {"kind": "route"},
-   "geometry": {"type": "LineString", "coordinates":
-     [[140, 35], [-160, 20], [-120, 35], [-75, 40], [-10, 50]]}}
-]}
+  &lt;pjsvg:geodata id="world" src="data/world.geo.json"/&gt;
+  &lt;pjsvg:geodata id="route"&gt;&lt;![CDATA[
+{"type": "Feature", "properties": {},
+ "geometry": {"type": "LineString", "coordinates":
+   [[139.8, 35.7], [-157.9, 21.3], [-118.2, 34.1], [-74, 40.7], [-0.1, 51.5]]}}
 ]]&gt;&lt;/pjsvg:geodata&gt;
   &lt;!-- above: without pjsvg:seam --&gt;
-  &lt;g pjsvg:projection="pacific" pjsvg:geodata="islands"&gt;
-    &lt;pjsvg:match property="kind" value="land" class="land"/&gt;
-    &lt;pjsvg:match property="kind" value="route" class="route"/&gt;
+  &lt;g pjsvg:projection="pacific"&gt;
+    &lt;g pjsvg:geodata="world"&gt;&lt;pjsvg:match class="land"/&gt;&lt;/g&gt;
+    &lt;g pjsvg:geodata="route"&gt;&lt;pjsvg:match class="route"/&gt;&lt;/g&gt;
   &lt;/g&gt;
   &lt;!-- below: cut at the meridian opposite lon_0 (150 + 180 = 330°, that is 30°W) --&gt;
-  &lt;g transform="translate(0 210)" pjsvg:projection="pacific" pjsvg:geodata="islands"
-     pjsvg:seam="auto" pjsvg:outline="ocean"&gt;
-    &lt;pjsvg:match property="kind" value="land" class="land"/&gt;
-    &lt;pjsvg:match property="kind" value="route" class="route"/&gt;
+  &lt;g transform="translate(0 210)" pjsvg:projection="pacific"&gt;
+    &lt;g pjsvg:geodata="world" pjsvg:seam="auto" pjsvg:outline="ocean"&gt;&lt;pjsvg:match class="land"/&gt;&lt;/g&gt;
+    &lt;g pjsvg:geodata="route" pjsvg:seam="auto"&gt;&lt;pjsvg:match class="route"/&gt;&lt;/g&gt;
   &lt;/g&gt;
 &lt;/svg&gt;</code></pre>
 <figure>
-<img src="../examples/seam.out.svg" alt="太平洋を中心にした 2 つの世界地図。上では灰色の矩形と赤い線が図を横切り、下では青い海の上で、それらが左右の端で切れている">
+<img src="../examples/seam.out.svg" alt="太平洋を中心にした 2 つの世界地図。上ではグリーンランド、南極大陸、赤い航路が長い帯になって図を横切り、下では青い海の上で、それらが左右の端で切れている">
 <figcaption><a href="../examples/seam.svg">seam.svg</a> → <a href="../examples/seam.out.svg">seam.out.svg</a></figcaption>
 </figure>
 
 <h4 id="example-clip">例: 地球儀</h4>
-<p>正射図法は、見る側を向いた地球の半分だけを描き、裏側の点は投影できません。<code>pjsvg:clip="circle(135,35,89.9)"</code> で、図法の中心から 89.9 度以内だけを残すので、南アメリカの上の矩形は消え、アラビアの近くの矩形は地平線で切れます。半径を 90 度より少し小さくするのは、ちょうど地平線の上の点が投影できないことがあるためです。経線と緯線は、データの線です。</p>
+<p>正射図法は、見る側を向いた地球の半分だけを描き、裏側の点は投影できません。<code>pjsvg:clip="circle(135,35,89.9)"</code> で、図法の中心から 89.9 度以内だけを残すので、地平線の向こうのアフリカやアメリカ大陸は消え、ヨーロッパと北アメリカは地平線で切れます。半径を 90 度より少し小さくするのは、ちょうど地平線の上の点が投影できないことがあるためです。経線と緯線は、別のデータの線で、同じように切り取ります。</p>
 <pre data-example="../examples/clip.svg"><code>&lt;svg xmlns="http://www.w3.org/2000/svg" xmlns:pjsvg="https://pjsvg.net/2021/pjsvg"
      width="400" height="400" viewBox="0 0 400 400" pjsvg:precision="1"&gt;
   &lt;style&gt;
     .ocean { fill: #ddf4ff; stroke: #57606a; }
-    .land { fill: #8c959f; stroke: #57606a; stroke-width: 0.5; }
-    .grid { fill: none; stroke: #0969da; stroke-width: 0.5; }
+    .land { fill: #c8e6c9; stroke: #57606a; stroke-width: 0.3; }
+    .grid { fill: none; stroke: #0969da; stroke-width: 0.4; }
   &lt;/style&gt;
   &lt;pjsvg:projection id="globe"&gt;
     &lt;pjsvg:proj4 proj="ortho" lat_0="35" lon_0="135" ellps="WGS84"/&gt;
     &lt;pjsvg:scale x="0.00003" y="-0.00003"/&gt;
     &lt;pjsvg:translate x="200" y="200"/&gt;
   &lt;/pjsvg:projection&gt;
-  &lt;pjsvg:geodata id="shapes"&gt;&lt;![CDATA[
-{"type": "FeatureCollection", "features": [
-  {"type": "Feature", "properties": {"kind": "grid"},
-   "geometry": {"type": "MultiLineString", "coordinates": [
-     [[75, -90], [75, 90]], [[105, -90], [105, 90]], [[135, -90], [135, 90]],
-     [[165, -90], [165, 90]], [[-165, -90], [-165, 90]],
-     [[-180, 0], [0, 0], [180, 0]], [[-180, 30], [0, 30], [180, 30]],
-     [[-180, 60], [0, 60], [180, 60]]]}},
-  {"type": "Feature", "properties": {"kind": "land"},
-   "geometry": {"type": "Polygon", "coordinates":
-     [[[130, 30], [142, 34], [142, 42], [132, 36], [130, 30]]]}},
-  {"type": "Feature", "properties": {"kind": "land"},
-   "geometry": {"type": "Polygon", "coordinates":
-     [[[30, 0], [70, 0], [70, 40], [30, 40], [30, 0]]]}},
-  {"type": "Feature", "properties": {"kind": "land"},
-   "geometry": {"type": "Polygon", "coordinates":
-     [[[-70, -40], [-50, -40], [-50, 0], [-70, 0], [-70, -40]]]}}
-]}
+  &lt;pjsvg:geodata id="world" src="data/world.geo.json"/&gt;
+  &lt;pjsvg:geodata id="grid"&gt;&lt;![CDATA[
+{"type": "MultiLineString", "coordinates": [
+  [[45, -90], [45, 90]], [[75, -90], [75, 90]], [[105, -90], [105, 90]],
+  [[135, -90], [135, 90]], [[165, -90], [165, 90]], [[-165, -90], [-165, 90]],
+  [[-135, -90], [-135, 90]],
+  [[-180, -60], [0, -60], [180, -60]], [[-180, -30], [0, -30], [180, -30]],
+  [[-180, 0], [0, 0], [180, 0]], [[-180, 30], [0, 30], [180, 30]],
+  [[-180, 60], [0, 60], [180, 60]]]}
 ]]&gt;&lt;/pjsvg:geodata&gt;
-  &lt;g pjsvg:projection="globe" pjsvg:geodata="shapes"
-     pjsvg:clip="circle(135,35,89.9)" pjsvg:outline="ocean"&gt;
-    &lt;pjsvg:match property="kind" value="land" class="land"/&gt;
-    &lt;pjsvg:match property="kind" value="grid" class="grid"/&gt;
+  &lt;g pjsvg:projection="globe"&gt;
+    &lt;g pjsvg:geodata="world" pjsvg:clip="circle(135,35,89.9)" pjsvg:outline="ocean"&gt;
+      &lt;pjsvg:match class="land"/&gt;
+    &lt;/g&gt;
+    &lt;g pjsvg:geodata="grid" pjsvg:clip="circle(135,35,89.9)"&gt;&lt;pjsvg:match class="grid"/&gt;&lt;/g&gt;
   &lt;/g&gt;
 &lt;/svg&gt;</code></pre>
 <figure>
-<img src="../examples/clip.out.svg" alt="日本を中心にした正射図法の地球儀。青い経線と緯線、日本の近くの小さな灰色の形、左の地平線で切れた灰色の形">
+<img src="../examples/clip.out.svg" alt="日本を中心にした正射図法の地球儀。東アジア、オーストラリア、北太平洋と青い経線・緯線。ヨーロッパと北アメリカは地平線で切れている">
 <figcaption><a href="../examples/clip.svg">clip.svg</a> → <a href="../examples/clip.out.svg">clip.out.svg</a></figcaption>
 </figure>
 

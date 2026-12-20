@@ -310,91 +310,74 @@
 <p>Cut and clipped parts become separate subpaths of the same <code>path</code>. Polygons use <code>fill-rule="evenodd"</code>, so their fill is right, but a stroke on a polygon is also drawn along the cuts. To draw coastlines, draw the polygons without a stroke, and lines separately.</p>
 
 <h4 id="example-seam">Example: a map centred on the Pacific</h4>
-<p>The same data are drawn twice with Robinson centred on 150°E. Above, without <code>pjsvg:seam</code>, the rectangle near Greenland and the red route cross 30°W, the edge of this map, and run across it. Below, <code>pjsvg:seam="auto"</code> cuts them at 30°W, and <code>pjsvg:outline</code> draws the sea.</p>
+<p>The countries of <code>world.geo.json</code> and a red route from Tokyo through Honolulu, Los Angeles and New York to London are drawn twice with Robinson centred on 150°E. The edge of this map is 30°W. Above, without <code>pjsvg:seam</code>, Greenland, Antarctica and the leg from New York to London cross 30°W and run across the map. Below, <code>pjsvg:seam="auto"</code> cuts them at 30°W, and <code>pjsvg:outline</code> draws the sea. The attributes are written on each <code>g</code> with <code>pjsvg:geodata</code>; they are not inherited.</p>
 <pre data-example="examples/seam.svg"><code>&lt;svg xmlns="http://www.w3.org/2000/svg" xmlns:pjsvg="https://pjsvg.net/2021/pjsvg"
      width="400" height="420" viewBox="0 0 400 420" pjsvg:precision="1"&gt;
   &lt;style&gt;
     .ocean { fill: #ddf4ff; }
-    .land { fill: #8c959f; stroke: #57606a; stroke-width: 0.5; }
-    .route { fill: none; stroke: #d1242f; stroke-width: 2; }
+    .land { fill: #c8e6c9; stroke: #57606a; stroke-width: 0.3; }
+    .route { fill: none; stroke: #d1242f; stroke-width: 1.5; }
   &lt;/style&gt;
   &lt;pjsvg:projection id="pacific"&gt;
     &lt;pjsvg:proj4 proj="robin" lon_0="150" ellps="WGS84"/&gt;
     &lt;pjsvg:scale x="0.0000115" y="-0.0000115"/&gt;
     &lt;pjsvg:translate x="200" y="105"/&gt;
   &lt;/pjsvg:projection&gt;
-  &lt;pjsvg:geodata id="islands"&gt;&lt;![CDATA[
-{"type": "FeatureCollection", "features": [
-  {"type": "Feature", "properties": {"kind": "land"},
-   "geometry": {"type": "Polygon", "coordinates":
-     [[[-55, 60], [-20, 60], [-20, 80], [-55, 80], [-55, 60]]]}},
-  {"type": "Feature", "properties": {"kind": "land"},
-   "geometry": {"type": "MultiPolygon", "coordinates": [
-     [[[170, -20], [180, -20], [180, -10], [170, -10], [170, -20]]],
-     [[[-180, -20], [-165, -20], [-165, -10], [-180, -10], [-180, -20]]]]}},
-  {"type": "Feature", "properties": {"kind": "route"},
-   "geometry": {"type": "LineString", "coordinates":
-     [[140, 35], [-160, 20], [-120, 35], [-75, 40], [-10, 50]]}}
-]}
+  &lt;pjsvg:geodata id="world" src="data/world.geo.json"/&gt;
+  &lt;pjsvg:geodata id="route"&gt;&lt;![CDATA[
+{"type": "Feature", "properties": {},
+ "geometry": {"type": "LineString", "coordinates":
+   [[139.8, 35.7], [-157.9, 21.3], [-118.2, 34.1], [-74, 40.7], [-0.1, 51.5]]}}
 ]]&gt;&lt;/pjsvg:geodata&gt;
   &lt;!-- above: without pjsvg:seam --&gt;
-  &lt;g pjsvg:projection="pacific" pjsvg:geodata="islands"&gt;
-    &lt;pjsvg:match property="kind" value="land" class="land"/&gt;
-    &lt;pjsvg:match property="kind" value="route" class="route"/&gt;
+  &lt;g pjsvg:projection="pacific"&gt;
+    &lt;g pjsvg:geodata="world"&gt;&lt;pjsvg:match class="land"/&gt;&lt;/g&gt;
+    &lt;g pjsvg:geodata="route"&gt;&lt;pjsvg:match class="route"/&gt;&lt;/g&gt;
   &lt;/g&gt;
   &lt;!-- below: cut at the meridian opposite lon_0 (150 + 180 = 330°, that is 30°W) --&gt;
-  &lt;g transform="translate(0 210)" pjsvg:projection="pacific" pjsvg:geodata="islands"
-     pjsvg:seam="auto" pjsvg:outline="ocean"&gt;
-    &lt;pjsvg:match property="kind" value="land" class="land"/&gt;
-    &lt;pjsvg:match property="kind" value="route" class="route"/&gt;
+  &lt;g transform="translate(0 210)" pjsvg:projection="pacific"&gt;
+    &lt;g pjsvg:geodata="world" pjsvg:seam="auto" pjsvg:outline="ocean"&gt;&lt;pjsvg:match class="land"/&gt;&lt;/g&gt;
+    &lt;g pjsvg:geodata="route" pjsvg:seam="auto"&gt;&lt;pjsvg:match class="route"/&gt;&lt;/g&gt;
   &lt;/g&gt;
 &lt;/svg&gt;</code></pre>
 <figure>
-<img src="examples/seam.out.svg" alt="Two Pacific-centred world maps. In the upper one a grey rectangle and a red line run across the map; in the lower one, on a blue sea, they are cut at the left and right edges">
+<img src="examples/seam.out.svg" alt="Two Pacific-centred world maps. In the upper one Greenland, Antarctica and a red route run across the map as long bands; in the lower one, on a blue sea, they are cut at the left and right edges">
 <figcaption><a href="examples/seam.svg">seam.svg</a> → <a href="examples/seam.out.svg">seam.out.svg</a></figcaption>
 </figure>
 
 <h4 id="example-clip">Example: the globe</h4>
-<p>Orthographic shows only the half of the Earth that faces the viewer, and points on the other side cannot be projected. <code>pjsvg:clip="circle(135,35,89.9)"</code> keeps only what lies within 89.9° of the centre of the projection, so the rectangle over South America disappears and the one near Arabia is cut at the horizon. The radius is a little less than 90°, because points exactly on the horizon may fail to project. The meridians and parallels are lines of the data.</p>
+<p>Orthographic shows only the half of the Earth that faces the viewer, and points on the other side cannot be projected. <code>pjsvg:clip="circle(135,35,89.9)"</code> keeps only what lies within 89.9° of the centre of the projection, so the land beyond the horizon, such as Africa and the Americas, disappears, and Europe and North America are cut at the horizon. The radius is a little less than 90°, because points exactly on the horizon may fail to project. The meridians and parallels are lines of a second data set, clipped in the same way.</p>
 <pre data-example="examples/clip.svg"><code>&lt;svg xmlns="http://www.w3.org/2000/svg" xmlns:pjsvg="https://pjsvg.net/2021/pjsvg"
      width="400" height="400" viewBox="0 0 400 400" pjsvg:precision="1"&gt;
   &lt;style&gt;
     .ocean { fill: #ddf4ff; stroke: #57606a; }
-    .land { fill: #8c959f; stroke: #57606a; stroke-width: 0.5; }
-    .grid { fill: none; stroke: #0969da; stroke-width: 0.5; }
+    .land { fill: #c8e6c9; stroke: #57606a; stroke-width: 0.3; }
+    .grid { fill: none; stroke: #0969da; stroke-width: 0.4; }
   &lt;/style&gt;
   &lt;pjsvg:projection id="globe"&gt;
     &lt;pjsvg:proj4 proj="ortho" lat_0="35" lon_0="135" ellps="WGS84"/&gt;
     &lt;pjsvg:scale x="0.00003" y="-0.00003"/&gt;
     &lt;pjsvg:translate x="200" y="200"/&gt;
   &lt;/pjsvg:projection&gt;
-  &lt;pjsvg:geodata id="shapes"&gt;&lt;![CDATA[
-{"type": "FeatureCollection", "features": [
-  {"type": "Feature", "properties": {"kind": "grid"},
-   "geometry": {"type": "MultiLineString", "coordinates": [
-     [[75, -90], [75, 90]], [[105, -90], [105, 90]], [[135, -90], [135, 90]],
-     [[165, -90], [165, 90]], [[-165, -90], [-165, 90]],
-     [[-180, 0], [0, 0], [180, 0]], [[-180, 30], [0, 30], [180, 30]],
-     [[-180, 60], [0, 60], [180, 60]]]}},
-  {"type": "Feature", "properties": {"kind": "land"},
-   "geometry": {"type": "Polygon", "coordinates":
-     [[[130, 30], [142, 34], [142, 42], [132, 36], [130, 30]]]}},
-  {"type": "Feature", "properties": {"kind": "land"},
-   "geometry": {"type": "Polygon", "coordinates":
-     [[[30, 0], [70, 0], [70, 40], [30, 40], [30, 0]]]}},
-  {"type": "Feature", "properties": {"kind": "land"},
-   "geometry": {"type": "Polygon", "coordinates":
-     [[[-70, -40], [-50, -40], [-50, 0], [-70, 0], [-70, -40]]]}}
-]}
+  &lt;pjsvg:geodata id="world" src="data/world.geo.json"/&gt;
+  &lt;pjsvg:geodata id="grid"&gt;&lt;![CDATA[
+{"type": "MultiLineString", "coordinates": [
+  [[45, -90], [45, 90]], [[75, -90], [75, 90]], [[105, -90], [105, 90]],
+  [[135, -90], [135, 90]], [[165, -90], [165, 90]], [[-165, -90], [-165, 90]],
+  [[-135, -90], [-135, 90]],
+  [[-180, -60], [0, -60], [180, -60]], [[-180, -30], [0, -30], [180, -30]],
+  [[-180, 0], [0, 0], [180, 0]], [[-180, 30], [0, 30], [180, 30]],
+  [[-180, 60], [0, 60], [180, 60]]]}
 ]]&gt;&lt;/pjsvg:geodata&gt;
-  &lt;g pjsvg:projection="globe" pjsvg:geodata="shapes"
-     pjsvg:clip="circle(135,35,89.9)" pjsvg:outline="ocean"&gt;
-    &lt;pjsvg:match property="kind" value="land" class="land"/&gt;
-    &lt;pjsvg:match property="kind" value="grid" class="grid"/&gt;
+  &lt;g pjsvg:projection="globe"&gt;
+    &lt;g pjsvg:geodata="world" pjsvg:clip="circle(135,35,89.9)" pjsvg:outline="ocean"&gt;
+      &lt;pjsvg:match class="land"/&gt;
+    &lt;/g&gt;
+    &lt;g pjsvg:geodata="grid" pjsvg:clip="circle(135,35,89.9)"&gt;&lt;pjsvg:match class="grid"/&gt;&lt;/g&gt;
   &lt;/g&gt;
 &lt;/svg&gt;</code></pre>
 <figure>
-<img src="examples/clip.out.svg" alt="An orthographic globe centred on Japan, with blue meridians and parallels, a small grey shape near Japan and a grey shape cut by the horizon on the left">
+<img src="examples/clip.out.svg" alt="An orthographic globe centred on Japan, showing East Asia, Australia and the North Pacific with blue meridians and parallels; Europe and North America are cut at the horizon">
 <figcaption><a href="examples/clip.svg">clip.svg</a> → <a href="examples/clip.out.svg">clip.out.svg</a></figcaption>
 </figure>
 
