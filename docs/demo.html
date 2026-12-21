@@ -52,6 +52,14 @@
 <input type="text" id="proj" spellcheck="false" autocomplete="off" placeholder="+proj=robin +lon_0=150 +R=6371000"></label>
 <label>Area (<code>pjsvg:clip</code>, optional)
 <input type="text" id="clip" spellcheck="false" autocomplete="off" placeholder="box(90,0,180,70)"></label>
+<label>Seam (<code>pjsvg:seam</code>)
+<select id="seam-mode">
+<option value="auto" selected>auto</option>
+<option value="none">none</option>
+<option value="value">longitude</option>
+</select></label>
+<label>Longitude
+<input type="text" id="seam-value" spellcheck="false" autocomplete="off" placeholder="330" disabled></label>
 <button type="submit">Draw</button>
 </div>
 <label>Graticule
@@ -67,7 +75,7 @@
 <button type="button" id="clear" hidden>Remove the data</button>
 <button type="button" id="save" disabled>Save the SVG</button>
 </form>
-<p class="hint" id="custom-hint" hidden>With “Custom PROJ string”, give the projection as a PROJ string such as <code>+proj=lcc +lat_1=30 +lat_2=60 +lon_0=135 +R=6371000</code> (each parameter becomes an attribute of <code>pjsvg:proj4</code>). Some projections cannot draw the whole world: give the area in the form of <code>pjsvg:clip</code> (<code>box(west,south,east,north)</code>, <code>circle(lon,lat,radius)</code> or <code>polygon(…)</code>). The world is cut at the meridian 180° from <code>+lon_0</code>, so write the longitudes of <code>box</code> between <code>+lon_0</code> − 180 and <code>+lon_0</code> + 180.</p>
+<p class="hint" id="custom-hint" hidden>With “Custom PROJ string”, give the projection as a PROJ string such as <code>+proj=lcc +lat_1=30 +lat_2=60 +lon_0=135 +R=6371000</code> (each parameter becomes an attribute of <code>pjsvg:proj4</code>). Some projections cannot draw the whole world: give the area in the form of <code>pjsvg:clip</code> (<code>box(west,south,east,north)</code>, <code>circle(lon,lat,radius)</code> or <code>polygon(…)</code>). With the seam (<code>pjsvg:seam</code>) “auto”, the world is cut at the meridian 180° from <code>+lon_0</code>, so write the longitudes of <code>box</code> between <code>+lon_0</code> − 180 and <code>+lon_0</code> + 180. When only part of the Earth is drawn with <code>circle(…)</code>, as with orthographic or an azimuthal projection centred on a pole, choose “none”: the map has no edge inside, and cutting may break polygons at the point opposite the centre of the circle and draws a line along the cut on the sea. The graticule gets auto even with “none”.</p>
 
 <div class="map" id="map" aria-live="polite">
 <div class="zoom">

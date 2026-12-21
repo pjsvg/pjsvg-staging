@@ -9,7 +9,8 @@ const MARGIN = 8;
 // The projection presets (D-051 §3). All use a sphere of radius 6371 km.
 // proj: the pjsvg:proj4 attributes (null for plain longitude and latitude).
 // clip: the pjsvg:clip value for lon_0 and lat_0 (null for the whole world).
-// custom: a PROJ string and a pjsvg:clip value written by the user (D-051 addendum 1).
+// noSeam: no pjsvg:seam (projections that draw part of the Earth in a circle; D-055).
+// custom: a PROJ string, a pjsvg:clip value and a pjsvg:seam choice by the user (D-051 addendum 1, D-055).
 export const PRESETS = {
   plain: { proj: null, clip: () => null },
   robin: { proj: { proj: 'robin' }, clip: () => null },
@@ -18,9 +19,9 @@ export const PRESETS = {
   natearth: { proj: { proj: 'natearth' }, clip: () => null },
   wintri: { proj: { proj: 'wintri' }, clip: () => null },
   merc: { proj: { proj: 'merc' }, clip: (lon0) => `box(${lon0 - 180},-85,${lon0 + 180},85)` },
-  ortho: { proj: { proj: 'ortho' }, lat0: true, clip: (lon0, lat0) => `circle(${lon0},${lat0},89.9)` },
-  laea: { proj: { proj: 'laea', lat_0: 90 }, clip: (lon0) => `box(${lon0 - 180},0,${lon0 + 180},90)` },
-  stere: { proj: { proj: 'stere', lat_0: 90 }, clip: (lon0) => `box(${lon0 - 180},0,${lon0 + 180},90)` },
+  ortho: { proj: { proj: 'ortho' }, lat0: true, noSeam: true, clip: (lon0, lat0) => `circle(${lon0},${lat0},89.9)` },
+  laea: { proj: { proj: 'laea', lat_0: 90 }, noSeam: true, clip: (lon0) => `circle(${lon0},90,90)` },
+  stere: { proj: { proj: 'stere', lat_0: 90 }, noSeam: true, clip: (lon0) => `circle(${lon0},90,90)` },
   custom: { custom: true, proj: null, clip: () => null },
 };
 
@@ -76,15 +77,31 @@ export function presetProjString(o) {
   return a ? a.map(([k, v]) => `+${k}=${v}`).join(' ') : '';
 }
 
-// o: { preset, lon0, lat0, proj (custom), clip (custom) }
+// o: { preset, lon0, lat0, proj, clip, seamMode, seamValue (custom) }
 function attrsOf(o) {
   return PRESETS[o.preset].custom ? parseProjString(o.proj ?? '') : presetAttrs(o);
 }
 
-// The value of pjsvg:seam: `auto` (lon_0 + 180) with PROJ, lon_0 + 180 for plain.
+// The value of pjsvg:seam, or null for none (D-055): `auto` (lon_0 + 180) with PROJ, lon_0 + 180 for
+// plain, none for the presets that draw part of the Earth in a circle. With a custom projection, the
+// user chooses auto (the default), none or a longitude (seamMode 'auto', 'none', 'value'; seamValue).
 export function seamOf(o) {
-  if (PRESETS[o.preset].custom) return 'auto';
-  return PRESETS[o.preset].proj ? 'auto' : String(o.lon0 + 180);
+  const p = PRESETS[o.preset];
+  if (p.custom) {
+    if (o.seamMode === 'none') return null;
+    if (o.seamMode === 'value') return String(o.seamValue ?? '').trim();
+    return 'auto';
+  }
+  if (p.noSeam) return null;
+  return p.proj ? 'auto' : String(o.lon0 + 180);
+}
+
+// The seam of a preset as the custom choice ({ seamMode, seamValue }), to start a custom one from.
+export function presetSeam(o) {
+  const s = seamOf(o);
+  if (s === null) return { seamMode: 'none', seamValue: '' };
+  if (s === 'auto') return { seamMode: 'auto', seamValue: '' };
+  return { seamMode: 'value', seamValue: s };
 }
 
 export function clipOf(o) {
@@ -177,10 +194,14 @@ export function buildDocument(opts) {
   const { step, world, user, frame } = opts;
   const seam = seamOf(opts);
   const clip = clipOf(opts);
-  const common = `pjsvg:seam="${attr(seam)}"${clip ? ` pjsvg:clip="${attr(clip)}"` : ''} pjsvg:on-error="skip"`;
-  const layers = [];
-  if (world) layers.push({ id: 'world', rules: ['<pjsvg:match class="land"/>'] });
-  if (step) layers.push({ id: 'graticule', rules: ['<pjsvg:match class="graticule"/>'] });
+  const attrs = (s) =>
+    `${s !== null ? `pjsvg:seam="${attr(s)}" ` : ''}${clip ? `pjsvg:clip="${attr(clip)}" ` : ''}pjsvg:on-error="skip"`;
+  // The outline (the sea) is drawn first, from an empty data set with the chosen seam (D-055).
+  const layers = [{ id: 'none', rules: [], seam, outline: true }];
+  if (world) layers.push({ id: 'world', rules: ['<pjsvg:match class="land"/>'], seam });
+  // Lines only: auto when no seam is chosen, so that a graticule point opposite the centre of a circle
+  // clip does not draw a line across it (D-055).
+  if (step) layers.push({ id: 'graticule', rules: ['<pjsvg:match class="graticule"/>'], seam: seam ?? 'auto' });
   if (user) {
     layers.push({
       id: 'user',
@@ -189,6 +210,7 @@ export function buildDocument(opts) {
         '<pjsvg:match geometry="line" class="user-line"/>',
         '<pjsvg:match geometry="point" class="user-point" symbol="#dot"/>',
       ],
+      seam,
     });
   }
   const out = [];
@@ -205,18 +227,18 @@ export function buildDocument(opts) {
   if (world) out.push('  <pjsvg:geodata id="world" src="data/world.geo.json"/>');
   if (step) out.push(`  <pjsvg:geodata id="graticule"><![CDATA[${graticule(step)}]]></pjsvg:geodata>`);
   if (user) out.push(`  <pjsvg:geodata id="user" src="data/${attr(user)}"/>`);
-  if (layers.length === 0) {
-    // Nothing to draw: still show the outline of the map, from an empty data set.
-    out.push('  <pjsvg:geodata id="none">{"type": "GeometryCollection", "geometries": []}</pjsvg:geodata>');
-    layers.push({ id: 'none', rules: [] });
-  }
+  out.push('  <pjsvg:geodata id="none">{"type": "GeometryCollection", "geometries": []}</pjsvg:geodata>');
   out.push('  <g pjsvg:projection="map">');
-  layers.forEach((l, i) => {
-    const outline = i === 0 ? ' pjsvg:outline="ocean"' : '';
-    out.push(`    <g pjsvg:geodata="${l.id}" ${common}${outline}>`);
+  for (const l of layers) {
+    const outline = l.outline ? ' pjsvg:outline="ocean"' : '';
+    if (l.rules.length === 0) {
+      out.push(`    <g pjsvg:geodata="${l.id}" ${attrs(l.seam)}${outline}/>`);
+      continue;
+    }
+    out.push(`    <g pjsvg:geodata="${l.id}" ${attrs(l.seam)}${outline}>`);
     for (const r of l.rules) out.push(`      ${r}`);
     out.push('    </g>');
-  });
+  }
   out.push('  </g>');
   out.push('</svg>');
   return out.join('\n') + '\n';
