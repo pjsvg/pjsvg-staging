@@ -293,10 +293,10 @@
 </figure>
 
 <h3 id="cutting">GeoJSON の切れ目と範囲</h3>
-<p><code>pjsvg:geodata</code> を持つ <code>g</code> に次の 4 つの属性を書くと、世界のデータをいろいろな図法で描きやすくなります。書かなければ、何も変わりません。</p>
+<p>世界のデータを様々な図法で描くと、図の端をまたぐ線や面が図を横切る、地球の裏側の点が投影できない、といったパスの破綻が起きます。<code>pjsvg:geodata</code> を持つ <code>g</code> に次の 4 つの属性を書くと、それを避けられます。書かなければ、何も変わりません。</p>
 <ul>
-<li><a href="#seam"><code>pjsvg:seam</code></a>: 中心の経線の反対側の経線で線と面を切り、図を横切る線が出ないようにします。</li>
-<li><a href="#clip"><code>pjsvg:clip</code></a>: 経度・緯度の矩形、地球の上の円、多角形の中だけを、投影の前に残します。正射図法のように地球の一部しか描けない図法や、極の近くのメルカトル図法のように限りなく大きくなる図法に使います。</li>
+<li><a href="#seam"><code>pjsvg:seam</code></a>: 中心の経線の反対側の経線（図の端）で線と面を切り、端をまたぐ線や面が図を横切る破綻を避けます。</li>
+<li><a href="#clip"><code>pjsvg:clip</code></a>: 経度・緯度の矩形、地球の上の円、多角形の中だけを、投影の前に残します。正射図法のように地球の一部しか描けない図法で裏側の点が投影できない破綻や、極の近くのメルカトル図法のように座標が限りなく大きくなる破綻を避けます。</li>
 <li><a href="#outline"><code>pjsvg:outline</code></a>: その範囲の外形も描きます。海や枠に使います。</li>
 <li><a href="#on-error"><code>pjsvg:on-error="skip"</code></a>: 投影できないものを、失敗にせず、警告を出して飛ばします。</li>
 </ul>
@@ -531,6 +531,7 @@
 <pre><code>&lt;g pjsvg:projection="pacific" pjsvg:geodata="world" pjsvg:seam="auto"&gt;
 &lt;g pjsvg:projection="plain" pjsvg:geodata="world" pjsvg:seam="330"&gt;</code></pre>
 <p><code>g</code> に <code>pjsvg:geodata</code> とともに指定します。線と面を切る経線を、その経度 <var>λ</var><sub>s</sub>（度）で指示します。数値のほかに <code>auto</code> を指定でき、投影の <code>lon_0</code> に 180 を足した経度（<code>lon_0</code> が無ければ 180）を表します。</p>
+<p><code>pjsvg:seam="auto"</code> と、<code>pjsvg:seam</code> を書かないことは、まったく違います。書かなければ、経度をつなぐことも切ることもせず、データの座標のまま投影します（180 度で分けてあるデータは、180 度で分かれたままです）。<code>auto</code> は、図の端の経線で切ります。正射図法などで <code>pjsvg:clip="circle(…)"</code> によって地球の一部だけを描くときは、範囲の中に図の端が無いので、<code>pjsvg:seam</code> は書きません。書くと、切る経線が円の中心の真裏を通るので、そこを覆う面が正しく切り取れないことがあり、<code>pjsvg:outline</code> の外形にも切る経線に沿った線が出ます。</p>
 <p>数値は、図の中心を <code>lon_0</code> で決めないとき、例えば <code>pjsvg:scale</code> と <code>pjsvg:translate</code> だけの投影で使います。<code>pjsvg:seam="330"</code> では経度を −30 から 330 の範囲で描くので、太平洋が中央に来ます。図の位置は、それに合わせて <code>pjsvg:translate</code> で動かします。</p>
 <ul>
 <li>まず、線とリングの経度を、隣どうしの点が 180 度より離れないようにつなぎます。170 度から −170 度への線は、170 度から 190 度になります。</li>

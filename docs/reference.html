@@ -293,10 +293,10 @@
 </figure>
 
 <h3 id="cutting">Cutting and clipping GeoJSON</h3>
-<p>Four attributes on a <code>g</code> with <code>pjsvg:geodata</code> help to draw world data in any projection. Without them, nothing changes.</p>
+<p>Drawing world data in various projections can break paths: lines and polygons that cross the edge of the map run across it, and points on the far side of the Earth cannot be projected. Four attributes on a <code>g</code> with <code>pjsvg:geodata</code> avoid this. Without them, nothing changes.</p>
 <ul>
-<li><a href="#seam"><code>pjsvg:seam</code></a> cuts lines and polygons at the meridian opposite the central meridian, so that nothing runs across the map.</li>
-<li><a href="#clip"><code>pjsvg:clip</code></a> keeps only a lon/lat rectangle, a circle on the globe or a polygon, before projecting. Use it for projections that show only part of the Earth, such as orthographic, or that grow without limit, such as Mercator near the poles.</li>
+<li><a href="#seam"><code>pjsvg:seam</code></a> cuts lines and polygons at the meridian opposite the central meridian (the edge of the map), so that what crosses the edge does not run across the map.</li>
+<li><a href="#clip"><code>pjsvg:clip</code></a> keeps only a lon/lat rectangle, a circle on the globe or a polygon, before projecting. It avoids points on the far side that cannot be projected in projections that show only part of the Earth, such as orthographic, and coordinates that grow without limit, such as Mercator near the poles.</li>
 <li><a href="#outline"><code>pjsvg:outline</code></a> also draws the outline of that area, for the sea or a frame.</li>
 <li><a href="#on-error"><code>pjsvg:on-error="skip"</code></a> leaves out what cannot be projected, with a warning, instead of failing.</li>
 </ul>
@@ -531,6 +531,7 @@
 <pre><code>&lt;g pjsvg:projection="pacific" pjsvg:geodata="world" pjsvg:seam="auto"&gt;
 &lt;g pjsvg:projection="plain" pjsvg:geodata="world" pjsvg:seam="330"&gt;</code></pre>
 <p>Given on a <code>g</code> together with <code>pjsvg:geodata</code>. It names the meridian where lines and polygons are cut, by its longitude <var>λ</var><sub>s</sub> in degrees. Instead of a number, <code>auto</code> can be given: the <code>lon_0</code> of the projection plus 180 (180 without <code>lon_0</code>).</p>
+<p><code>pjsvg:seam="auto"</code> and no <code>pjsvg:seam</code> are entirely different. Without the attribute, longitudes are neither joined nor cut, and the data are projected as they are (data split at 180° stay split at 180°). <code>auto</code> cuts at the meridian of the edge of the map. When only part of the Earth is drawn with <code>pjsvg:clip="circle(…)"</code>, as with orthographic, the area has no edge of the map in it, so do not give <code>pjsvg:seam</code>: the cutting meridian passes through the point opposite the centre of the circle, polygons covering that point may be clipped wrongly, and the <code>pjsvg:outline</code> gets a line along the cutting meridian.</p>
 <p>A number is useful when the centre of the map is not set by <code>lon_0</code>, for example in a projection with only <code>pjsvg:scale</code> and <code>pjsvg:translate</code>. With <code>pjsvg:seam="330"</code>, longitudes are drawn from −30 to 330, which puts the Pacific in the middle; move the picture with <code>pjsvg:translate</code> to match.</p>
 <ul>
 <li>Longitudes of each line and ring are first joined, so that neighbouring points are never more than 180° apart. A line from 170° to −170° becomes 170° to 190°.</li>
