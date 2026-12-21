@@ -17,7 +17,7 @@ import {
 } from './build.js';
 
 // The version must be the version of web/package.json (scripts/site_check.py checks it. D-050 §2).
-const CDN = 'https://cdn.jsdelivr.net/npm/@pjsvg/web@0.5.0/';
+const CDN = 'https://cdn.jsdelivr.net/npm/@pjsvg/web@0.5.1/';
 // ?dev: load pjsvg.js and pjsvg_web.wasm from demo/dev/ on the same origin, to check a local build.
 const BASE = new URLSearchParams(location.search).has('dev') ? new URL('dev/', import.meta.url).href : CDN;
 
