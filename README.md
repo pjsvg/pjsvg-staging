@@ -15,7 +15,7 @@ pjsvg draws maps in SVG. You write positions and paths in longitude and latitude
 curl -fsSL https://github.com/pjsvg/pjsvg/releases/latest/download/install.sh | bash
 ```
 
-The script asks whether to install for the system (`/usr/local/bin`; RHEL-family 9 and 10, Debian 12 and 13, Ubuntu 24.04 on x86_64; installs libproj with `sudo`) or for the user (`~/.local/bin`; any Linux x86_64 with glibc 2.28 or later; no packages, no `sudo`). Add `bash -s -- --system` or `bash -s -- --local` to choose without the question. See [Usage](https://pjsvg.net/usage.html#install) for details.
+The script asks whether to install for the system (`/usr/local/bin`; RHEL-family 9 and 10, Debian 12 and 13, Ubuntu 24.04 on x86_64; installs libproj with `sudo`) or for the user (`~/.local/bin`; any Linux x86_64 with glibc 2.28 or later; no packages, no `sudo`). Add `bash -s -- --system` or `bash -s -- --local` to choose without the question. With Node.js 22 or later you can also run the WebAssembly build from npm: `npx @pjsvg/cli input.svg -o output.svg` (or `npm install -g @pjsvg/cli`). Its input files must be inside the current directory. See [Usage](https://pjsvg.net/usage.html#install) for details.
 
 ## Example
 

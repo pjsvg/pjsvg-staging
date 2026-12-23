@@ -48,6 +48,8 @@
 <pre><code>sudo rm /usr/local/bin/pjsvgp &amp;&amp; sudo rm -r /usr/local/share/doc/pjsvg   # system
 rm ~/.local/bin/pjsvgp &amp;&amp; rm -r ~/.local/share/doc/pjsvg                 # local</code></pre>
 
+<p>With Node.js 22 or later, you can also run the WebAssembly build from npm, with nothing else to install: <code>npx @pjsvg/cli input.svg -o output.svg</code> (or <code>npm install -g @pjsvg/cli</code>). The input files must be inside the current directory.</p>
+
 <h2 id="command">Command line</h2>
 <pre><code>pjsvgp [-d | --debug]... [--strip-geodata] [--geodata-dir DIR] &lt;pjsvg_file | -&gt;
 pjsvgp --version</code></pre>

@@ -48,6 +48,8 @@
 <pre><code>sudo rm /usr/local/bin/pjsvgp &amp;&amp; sudo rm -r /usr/local/share/doc/pjsvg   # システム
 rm ~/.local/bin/pjsvgp &amp;&amp; rm -r ~/.local/share/doc/pjsvg                 # ローカル</code></pre>
 
+<p>Node.js 22 以上があれば、npm の WASM 版も使えます。ほかに入れるものはありません: <code>npx @pjsvg/cli input.svg -o output.svg</code>（または <code>npm install -g @pjsvg/cli</code>）。入力ファイルはカレントディレクトリの中にある必要があります。</p>
+
 <h2 id="command">コマンドライン</h2>
 <pre><code>pjsvgp [-d | --debug]... [--strip-geodata] [--geodata-dir DIR] &lt;pjsvg_file | -&gt;
 pjsvgp --version</code></pre>
