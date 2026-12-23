@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Reference
+    url: https://pjsvg.net/reference.html
+    about: Every element and attribute, with examples. Issues are for bug reports only; please read this for questions about usage.
+  - name: Samples
+    url: https://pjsvg.net/samples.html
+    about: Complete documents with their output.

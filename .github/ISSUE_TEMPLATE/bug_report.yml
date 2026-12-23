@@ -1,0 +1,68 @@
+name: Bug report
+description: pjsvgp or @pjsvg/web gives a wrong result, fails, or crashes.
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Issues are for bug reports only. Please reproduce the problem with a **minimal** input before reporting. Pull requests are not accepted.
+  - type: input
+    id: version
+    attributes:
+      label: Version
+      description: The output of `pjsvgp --version`, or the version of `@pjsvg/web`.
+      placeholder: pjsvgp X.Y.Z
+    validations:
+      required: true
+  - type: dropdown
+    id: install
+    attributes:
+      label: How it was installed
+      options:
+        - install.sh, system (/usr/local/bin)
+        - install.sh, local (~/.local/bin)
+        - tar.gz from the releases page
+        - npm (@pjsvg/web)
+        - CDN (@pjsvg/web)
+    validations:
+      required: true
+  - type: input
+    id: os
+    attributes:
+      label: OS (or browser / Node.js)
+      placeholder: Ubuntu 24.04, Chrome 140, Node.js 22, ...
+    validations:
+      required: true
+  - type: textarea
+    id: input
+    attributes:
+      label: Minimal input
+      description: The smallest SVG (and GeoJSON, if any) that shows the problem.
+      render: xml
+    validations:
+      required: true
+  - type: input
+    id: command
+    attributes:
+      label: Command
+      placeholder: pjsvgp -dd input.svg
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected result
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: Actual result
+      description: The output (or the relevant part), and the exit status.
+    validations:
+      required: true
+  - type: textarea
+    id: stderr
+    attributes:
+      label: Standard error of `pjsvgp -dd`
+      render: text
