@@ -13,6 +13,7 @@ import {
   panFrame,
   buildDocument,
   outputSize,
+  aspectOf,
   presetProjString,
   NS_SVG,
 } from './build.js';
@@ -80,6 +81,7 @@ const ui = {
   height: $('size-height'),
   lock: $('size-lock'),
   map: $('map'),
+  canvas: $('canvas'),
   zoomIn: $('zoom-in'),
   zoomOut: $('zoom-out'),
   zoomReset: $('zoom-reset'),
@@ -96,9 +98,13 @@ let output = null;
 let busy = false;
 let pending = false;
 let lastPreset = null;
-// The current scale and translate (D-051 addendum 2). Fitted again when the projection changes.
+// The current scale and translate (D-051 addendum 2). Fitted again when the projection or the size changes.
 let view = null;
 let viewKey = null;
+// The bounds of the projection (found once for each projection), and the size of the picture last drawn.
+let bounds = null;
+let boundsKey = null;
+let lastSize = null;
 
 function setStatus(text, error = false) {
   ui.status.textContent = text;
@@ -147,51 +153,57 @@ function render() {
   ui.customHint.hidden = !custom;
   const t0 = performance.now();
   const key = JSON.stringify([o.preset, o.lon0, o.lat0, custom ? o.proj : '', custom ? o.clip : '', custom ? seamOf(o) : '']);
-  if (key !== viewKey) view = null;
-  if (view) {
-    draw(o, view, t0);
-    return;
+  if (key !== boundsKey) {
+    bounds = null;
+    boundsKey = key;
   }
-  // Fit the projection to the frame (D-051 §4).
-  let projs;
-  try {
-    projs = pj.parseProjections(boundsDocument(o));
-  } catch (e) {
-    if (e instanceof ProjStringError) {
-      const m = T.proj[e.reason];
-      setStatus(typeof m === 'function' ? m(e.token) : m, true);
-      ui.messages.hidden = true;
+  if (!bounds) {
+    // The extent of the map in its projection (D-051 §4).
+    let projs;
+    try {
+      projs = pj.parseProjections(boundsDocument(o));
+    } catch (e) {
+      if (e instanceof ProjStringError) {
+        const m = T.proj[e.reason];
+        setStatus(typeof m === 'function' ? m(e.token) : m, true);
+        ui.messages.hidden = true;
+        return;
+      }
+      throw e;
+    }
+    let b;
+    try {
+      b = projs.map.bounds(clipOf(o) ?? undefined, { seam: seamOf(o) ?? undefined });
+    } finally {
+      projs.map.dispose();
+    }
+    if (!b) {
+      setStatus(T.noBounds, true);
       return;
     }
-    throw e;
+    bounds = b;
   }
-  let b;
-  try {
-    b = projs.map.bounds(clipOf(o) ?? undefined, { seam: seamOf(o) ?? undefined });
-  } finally {
-    projs.map.dispose();
+  const size = sizeOf(bounds);
+  const sizeKey = JSON.stringify([key, size]);
+  // Fit the map into the size again when the projection or the size changes; zoom and pan are kept otherwise.
+  if (!view || viewKey !== sizeKey) {
+    view = fit(bounds, size);
+    viewKey = sizeKey;
   }
-  if (!b) {
-    setStatus(T.noBounds, true);
-    return;
-  }
-  view = fit(b);
-  viewKey = key;
   draw(o, view, t0);
 }
 
-// The fields of the saved image's size; an empty field is NaN (the frame's size is used).
-function sizeFields(frame) {
+// The size of the picture from the fields (the height follows the width with the aspect ratio kept).
+function sizeOf(b) {
   const num = (el) => (el.value.trim() === '' ? NaN : Number(el.value));
-  const size = outputSize(frame, num(ui.width), num(ui.height), ui.lock.checked);
-  // With the aspect ratio kept, the height follows the width and cannot be typed.
+  const size = outputSize(aspectOf(b), num(ui.width), num(ui.height), ui.lock.checked);
   ui.height.disabled = ui.lock.checked;
   if (ui.lock.checked) ui.height.value = String(size.height);
   return size;
 }
 
 function draw(o, frame, t0) {
-  const doc = buildDocument({ ...o, user: user ? user.name : null, frame, size: sizeFields(frame) });
+  const doc = buildDocument({ ...o, user: user ? user.name : null, frame });
   ui.source.textContent = doc;
   const files = { 'data/world.geo.json': worldText };
   if (user) files[`data/${user.name}`] = user.text;
@@ -213,8 +225,12 @@ function draw(o, frame, t0) {
   svg.removeAttribute('width');
   svg.removeAttribute('height');
   svg.setAttribute('role', 'img');
-  ui.map.querySelector('svg')?.remove();
-  ui.map.prepend(document.importNode(svg, true));
+  // The canvas has the size of the picture in pixels (CSS), so the map is shown as the saved image.
+  ui.canvas.style.width = `${frame.width}px`;
+  ui.canvas.style.height = `${frame.height}px`;
+  lastSize = { width: frame.width, height: frame.height };
+  ui.canvas.querySelector('svg')?.remove();
+  ui.canvas.prepend(document.importNode(svg, true));
   output = r.output;
   ui.save.disabled = false;
   setStatus(T.done(ms));
@@ -262,6 +278,16 @@ function wire() {
   ui.preset.addEventListener('change', presetChanged);
   for (const el of [ui.step, ui.world, ui.proj, ui.clip, ui.seamMode, ui.seamValue, ui.lock]) el.addEventListener('change', schedule);
   for (const el of [ui.width, ui.height]) el.addEventListener('input', schedule);
+  // Dragging the corner of the canvas changes the size of the picture: the fields follow it.
+  new ResizeObserver(() => {
+    if (!lastSize) return;
+    const w = ui.canvas.clientWidth;
+    const h = ui.canvas.clientHeight;
+    if (!(w > 0 && h > 0) || (w === lastSize.width && h === lastSize.height)) return;
+    ui.width.value = String(w);
+    if (!ui.lock.checked) ui.height.value = String(h);
+    schedule();
+  }).observe(ui.canvas);
   ui.controls.addEventListener('submit', (e) => {
     e.preventDefault();
     schedule();
@@ -298,7 +324,7 @@ function wire() {
 
 // The point of the viewBox under a client position.
 function viewPoint(clientX, clientY) {
-  const svg = ui.map.querySelector('svg');
+  const svg = ui.canvas.querySelector('svg');
   const r = svg.getBoundingClientRect();
   return [((clientX - r.left) * view.width) / r.width, ((clientY - r.top) * view.height) / r.height, view.width / r.width];
 }
@@ -315,7 +341,7 @@ function wireView() {
   map.addEventListener(
     'wheel',
     (e) => {
-      if (!view || !map.querySelector('svg')) return;
+      if (!view || !ui.canvas.querySelector('svg')) return;
       e.preventDefault();
       const dy = e.deltaMode === 1 ? e.deltaY * 16 : e.deltaMode === 2 ? e.deltaY * 400 : e.deltaY;
       const [px, py] = viewPoint(e.clientX, e.clientY);
@@ -325,7 +351,7 @@ function wireView() {
   );
   let drag = null;
   map.addEventListener('pointerdown', (e) => {
-    const svg = map.querySelector('svg');
+    const svg = ui.canvas.querySelector('svg');
     if (!view || !svg || e.button !== 0 || !svg.contains(e.target)) return;
     drag = { id: e.pointerId, x: e.clientX, y: e.clientY, svg, unit: viewPoint(e.clientX, e.clientY)[2] };
     map.setPointerCapture(e.pointerId);
@@ -347,7 +373,7 @@ function wireView() {
       view = panFrame(view, dx, dy);
       schedule();
     } else {
-      map.querySelector('svg')?.style.removeProperty('transform');
+      ui.canvas.querySelector('svg')?.style.removeProperty('transform');
     }
   };
   map.addEventListener('pointerup', end);

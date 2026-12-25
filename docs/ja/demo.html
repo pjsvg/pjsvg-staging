@@ -78,14 +78,16 @@
 <label class="check"><input type="checkbox" id="size-lock" checked> 縦横比を保つ</label>
 <button type="button" id="save" disabled>SVG を保存</button>
 </form>
-<p class="hint">保存する SVG の大きさ（<code>width</code> と <code>height</code>。16 から 10000）です。大きさだけが変わり、地図の形と <code>viewBox</code> は変わりません。</p>
+<p class="hint">保存する SVG と上の地図の大きさ（ピクセル。16 から 10000）です。地図はこの大きさに合わせて描かれ、表示は保存する SVG と同じです。地図の右下の角をドラッグして大きさを変えることもできます。</p>
 <p class="hint" id="custom-hint" hidden>「PROJ の文字列を指定」では、<code>+proj=lcc +lat_1=30 +lat_2=60 +lon_0=135 +R=6371000</code> のような PROJ の文字列で投影法を指定します（それぞれが <code>pjsvg:proj4</code> の属性になります）。投影法によっては世界の全体を描けないので、範囲を <code>pjsvg:clip</code> の書き方（<code>box(西,南,東,北)</code>、<code>circle(経度,緯度,半径)</code>、<code>polygon(…)</code>）で指定します。切れ目（<code>pjsvg:seam</code>）は、「auto」では <code>+lon_0</code> から 180 度の経線で、<code>box</code> の経度は <code>+lon_0</code> − 180 から <code>+lon_0</code> + 180 の間で書きます。正射図法や極を中心にした方位図法のように、<code>circle(…)</code> で地球の一部だけを描くときは「なし」にします（図の中に端が無いので、切ると円の中心の真裏で面が崩れることがあり、海の縁に切れ目の線が出ます）。緯度経度線には、「なし」のときも auto を付けます。</p>
 
 <div class="map" id="map" aria-live="polite">
+<div class="canvas" id="canvas">
 <div class="zoom">
 <button type="button" id="zoom-in" title="拡大" aria-label="拡大">+</button>
 <button type="button" id="zoom-out" title="縮小" aria-label="縮小">−</button>
 <button type="button" id="zoom-reset" title="全体を表示" aria-label="全体を表示">⤢</button>
+</div>
 </div>
 </div>
 <p class="hint">地図の上でホイールを回すと拡大・縮小、ドラッグすると移動します。投影の scale と translate が変わり、pjsvg が地図を描き直します（下の文書を見てください）。投影法を変えると、全体を表示し直します。</p>

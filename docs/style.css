@@ -65,8 +65,6 @@ main.demo { max-width: 64rem; }
 .controls label { display: flex; flex-direction: column; font-size: .9rem; }
 .controls label.check { flex-direction: row; align-items: center; gap: .35rem; }
 .controls select, .controls input[type="range"] { min-width: 10rem; }
-.map { border: 1px solid var(--line); border-radius: 6px; min-height: 12rem; background: #ffffff; }
-.map svg { display: block; width: 100%; height: auto; }
 .map.drop { outline: 3px dashed var(--accent); outline-offset: -3px; }
 .status { color: var(--muted); font-size: .9rem; }
 .status .error, #status.error { color: #cf222e; }
@@ -76,7 +74,10 @@ main.demo { max-width: 64rem; }
 .controls .custom label:first-child { flex: 1 1 24rem; }
 .controls input[type="text"] { font-family: ui-monospace, "SFMono-Regular", Menlo, Consolas, "Liberation Mono", monospace; width: 100%; }
 .hint { color: var(--muted); font-size: .9rem; }
-.map { position: relative; overflow: hidden; touch-action: none; cursor: grab; }
+.map { position: relative; touch-action: none; cursor: grab; }
+/* The canvas is the picture at its size in pixels; its lower right corner can be dragged to resize it (TASK-081). */
+.map .canvas { position: relative; box-sizing: content-box; resize: both; overflow: hidden; min-width: 16px; min-height: 16px; background: #ffffff; border-radius: 6px; box-shadow: 0 0 0 1px var(--line); }
+.map .canvas svg { display: block; width: 100%; height: 100%; }
 .map.dragging { cursor: grabbing; }
 .map .zoom { position: absolute; top: .5rem; right: .5rem; display: flex; flex-direction: column; gap: .25rem; }
 .map .zoom button { width: 2rem; height: 2rem; font-size: 1.1rem; line-height: 1; cursor: pointer; border: 1px solid #d1d9e0; border-radius: 4px; background: #ffffffe6; color: #1f2328; }

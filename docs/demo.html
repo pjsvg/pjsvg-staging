@@ -78,14 +78,16 @@
 <label class="check"><input type="checkbox" id="size-lock" checked> Keep the aspect ratio</label>
 <button type="button" id="save" disabled>Save the SVG</button>
 </form>
-<p class="hint">The size of the saved SVG (its <code>width</code> and <code>height</code>, 16 to 10000). Only the size changes: the map keeps its shape and its <code>viewBox</code>.</p>
+<p class="hint">The size of the saved SVG and of the map above, in pixels (16 to 10000). The map is drawn to fit this size, and the picture is the saved SVG as it is. Drag the lower right corner of the map to change the size too.</p>
 <p class="hint" id="custom-hint" hidden>With “Custom PROJ string”, give the projection as a PROJ string such as <code>+proj=lcc +lat_1=30 +lat_2=60 +lon_0=135 +R=6371000</code> (each parameter becomes an attribute of <code>pjsvg:proj4</code>). Some projections cannot draw the whole world: give the area in the form of <code>pjsvg:clip</code> (<code>box(west,south,east,north)</code>, <code>circle(lon,lat,radius)</code> or <code>polygon(…)</code>). With the seam (<code>pjsvg:seam</code>) “auto”, the world is cut at the meridian 180° from <code>+lon_0</code>, so write the longitudes of <code>box</code> between <code>+lon_0</code> − 180 and <code>+lon_0</code> + 180. When only part of the Earth is drawn with <code>circle(…)</code>, as with orthographic or an azimuthal projection centred on a pole, choose “none”: the map has no edge inside, and cutting may break polygons at the point opposite the centre of the circle and draws a line along the cut on the sea. The graticule gets auto even with “none”.</p>
 
 <div class="map" id="map" aria-live="polite">
+<div class="canvas" id="canvas">
 <div class="zoom">
 <button type="button" id="zoom-in" title="Zoom in" aria-label="Zoom in">+</button>
 <button type="button" id="zoom-out" title="Zoom out" aria-label="Zoom out">−</button>
 <button type="button" id="zoom-reset" title="Fit the map" aria-label="Fit the map">⤢</button>
+</div>
 </div>
 </div>
 <p class="hint">Scroll on the map to zoom, and drag to move it. The scale and translate of the projection change, and pjsvg draws the map again (see the document below). Changing the projection fits the map again.</p>
