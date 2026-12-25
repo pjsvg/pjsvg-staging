@@ -12,6 +12,7 @@ import {
   zoomFrame,
   panFrame,
   buildDocument,
+  outputSize,
   presetProjString,
   NS_SVG,
 } from './build.js';
@@ -75,6 +76,9 @@ const ui = {
   file: $('file'),
   clear: $('clear'),
   save: $('save'),
+  width: $('size-width'),
+  height: $('size-height'),
+  lock: $('size-lock'),
   map: $('map'),
   zoomIn: $('zoom-in'),
   zoomOut: $('zoom-out'),
@@ -176,8 +180,18 @@ function render() {
   draw(o, view, t0);
 }
 
+// The fields of the saved image's size; an empty field is NaN (the frame's size is used).
+function sizeFields(frame) {
+  const num = (el) => (el.value.trim() === '' ? NaN : Number(el.value));
+  const size = outputSize(frame, num(ui.width), num(ui.height), ui.lock.checked);
+  // With the aspect ratio kept, the height follows the width and cannot be typed.
+  ui.height.disabled = ui.lock.checked;
+  if (ui.lock.checked) ui.height.value = String(size.height);
+  return size;
+}
+
 function draw(o, frame, t0) {
-  const doc = buildDocument({ ...o, user: user ? user.name : null, frame });
+  const doc = buildDocument({ ...o, user: user ? user.name : null, frame, size: sizeFields(frame) });
   ui.source.textContent = doc;
   const files = { 'data/world.geo.json': worldText };
   if (user) files[`data/${user.name}`] = user.text;
@@ -246,7 +260,8 @@ async function useFile(file) {
 
 function wire() {
   ui.preset.addEventListener('change', presetChanged);
-  for (const el of [ui.step, ui.world, ui.proj, ui.clip, ui.seamMode, ui.seamValue]) el.addEventListener('change', schedule);
+  for (const el of [ui.step, ui.world, ui.proj, ui.clip, ui.seamMode, ui.seamValue, ui.lock]) el.addEventListener('change', schedule);
+  for (const el of [ui.width, ui.height]) el.addEventListener('input', schedule);
   ui.controls.addEventListener('submit', (e) => {
     e.preventDefault();
     schedule();

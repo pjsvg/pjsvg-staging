@@ -126,6 +126,19 @@ function round(v, n) {
   return Math.round(v * f) / f;
 }
 
+// The size of the saved SVG (its width and height attributes; D-051 addendum 3). The viewBox keeps the map,
+// so only the size of the image changes. width, height: numbers (NaN for an empty field: the frame's size).
+// lock: keep the aspect ratio of the frame (then height is taken from width). Both are rounded and kept
+// between SIZE_MIN and SIZE_MAX.
+export const SIZE_MIN = 16;
+export const SIZE_MAX = 10000;
+export function outputSize(frame, width, height, lock) {
+  const clamp = (v) => Math.min(SIZE_MAX, Math.max(SIZE_MIN, Math.round(v)));
+  const w = Number.isFinite(width) ? clamp(width) : frame.width;
+  const h = lock || !Number.isFinite(height) ? clamp((w * frame.height) / frame.width) : clamp(height);
+  return { width: w, height: h };
+}
+
 // scale and translate that fit bounds ({ minX, minY, maxX, maxY }) to the width, north up (D-051 §4).
 export function fit(b) {
   const w = b.maxX - b.minX;
@@ -189,9 +202,10 @@ export const STYLE = `
 
 // The whole pjsvg document (D-051 §2–§6).
 // opts: { preset, lon0, lat0, proj, clip (custom), step (0 = no graticule), world, user (file name or null),
-//         frame (from fit) }
+//         frame (from fit), size (from outputSize; default: the frame's size) }
 export function buildDocument(opts) {
   const { step, world, user, frame } = opts;
+  const size = opts.size ?? { width: frame.width, height: frame.height };
   const seam = seamOf(opts);
   const clip = clipOf(opts);
   const attrs = (s) =>
@@ -215,7 +229,7 @@ export function buildDocument(opts) {
   }
   const out = [];
   out.push(`<svg xmlns="${NS_SVG}" xmlns:pjsvg="${NS_PJSVG}"`);
-  out.push(`     width="${frame.width}" height="${frame.height}" viewBox="0 0 ${frame.width} ${frame.height}" pjsvg:precision="1">`);
+  out.push(`     width="${size.width}" height="${size.height}" viewBox="0 0 ${frame.width} ${frame.height}" pjsvg:precision="1">`);
   out.push(`  <style>${STYLE}\n  </style>`);
   out.push('  <defs><circle id="dot" r="3"/></defs>');
   out.push('  <pjsvg:projection id="map">');
