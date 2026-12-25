@@ -20,9 +20,9 @@ curl -fsSL https://github.com/pjsvg/pjsvg/releases/latest/download/install.sh | 
 pjsvgp --version
 ```
 
-- `--local` puts `pjsvgp` in `~/.local/bin` (Linux x86_64, glibc 2.28 or later; PROJ is built in). Make sure that directory is on `PATH`.
-- `--system` puts it in `/usr/local/bin` and installs libproj from the OS packages (RHEL-family 9 and 10, Debian 12 and 13, Ubuntu 24.04; needs root or passwordless `sudo`).
-- Without a terminal, one of `--local` or `--system` is required. Unsupported systems (macOS, non-x86_64, older glibc) stop with a message.
+- `--local` puts `pjsvgp` in `~/.local/bin` (Linux on x86_64 or aarch64, glibc 2.28 or later, including Amazon Linux 2023; PROJ is built in). Make sure that directory is on `PATH`.
+- `--system` puts it in `/usr/local/bin` and installs libproj from the OS packages (RHEL-family 9 and 10, Debian 12 and 13, Ubuntu 24.04, on x86_64 or aarch64; needs root or passwordless `sudo`).
+- Without a terminal, one of `--local` or `--system` is required. Unsupported systems (macOS, architectures other than x86_64 and aarch64, older glibc such as Amazon Linux 2) stop with a message.
 - In a browser or Node.js 22+, use the npm package [`@pjsvg/web`](https://www.npmjs.com/package/@pjsvg/web) (`processString(text, { debug, stripGeodata, files })` returns `{ exitCode, output, errors }`, like `pjsvgp -`). Pin an exact version when loading from a CDN.
 
 ## Command line

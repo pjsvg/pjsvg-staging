@@ -38,8 +38,8 @@
 <p>The script first asks where to install:</p>
 <table>
 <tr><th>Choice</th><th>Where</th><th>Requirements</th></tr>
-<tr><td>System</td><td><code>/usr/local/bin</code></td><td>RHEL-family 9 and 10, Debian 12 and 13, Ubuntu 24.04 (x86_64). Installs libproj from the OS packages, using <code>sudo</code>.</td></tr>
-<tr><td>Local</td><td><code>~/.local/bin</code></td><td>Any Linux x86_64 with glibc 2.28 or later. The binary includes PROJ, so no packages and no <code>sudo</code> are needed.</td></tr>
+<tr><td>System</td><td><code>/usr/local/bin</code></td><td>RHEL-family 9 and 10, Debian 12 and 13, Ubuntu 24.04 (x86_64 or aarch64). Installs libproj from the OS packages, using <code>sudo</code>.</td></tr>
+<tr><td>Local</td><td><code>~/.local/bin</code></td><td>Any Linux on x86_64 or aarch64 with glibc 2.28 or later, including Amazon Linux 2023. The binary includes PROJ, so no packages and no <code>sudo</code> are needed. Amazon Linux 2 (glibc 2.26) is not supported.</td></tr>
 </table>
 <p>To choose without the question (for example in CI, where there is no terminal), add <code>--system</code> or <code>--local</code>:</p>
 <pre><code>curl -fsSL https://github.com/pjsvg/pjsvg/releases/latest/download/install.sh | bash -s -- --local</code></pre>

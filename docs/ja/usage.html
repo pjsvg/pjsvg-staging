@@ -38,8 +38,8 @@
 <p>最初に、どこに入れるかを尋ねます。</p>
 <table>
 <tr><th>選択</th><th>場所</th><th>条件</th></tr>
-<tr><td>システム</td><td><code>/usr/local/bin</code></td><td>RHEL 系 9・10、Debian 12・13、Ubuntu 24.04（x86_64）。libproj を OS のパッケージで入れます（<code>sudo</code> を使います）。</td></tr>
-<tr><td>ローカル</td><td><code>~/.local/bin</code></td><td>glibc 2.28 以上の Linux x86_64。PROJ を含むバイナリなので、パッケージも <code>sudo</code> も要りません。</td></tr>
+<tr><td>システム</td><td><code>/usr/local/bin</code></td><td>RHEL 系 9・10、Debian 12・13、Ubuntu 24.04（x86_64、aarch64）。libproj を OS のパッケージで入れます（<code>sudo</code> を使います）。</td></tr>
+<tr><td>ローカル</td><td><code>~/.local/bin</code></td><td>glibc 2.28 以上の Linux（x86_64、aarch64。Amazon Linux 2023 を含む）。PROJ を含むバイナリなので、パッケージも <code>sudo</code> も要りません。Amazon Linux 2（glibc 2.26）は対象外です。</td></tr>
 </table>
 <p>尋ねずに選ぶとき（端末が無い CI など）は、<code>--system</code> か <code>--local</code> を付けます。</p>
 <pre><code>curl -fsSL https://github.com/pjsvg/pjsvg/releases/latest/download/install.sh | bash -s -- --local</code></pre>
